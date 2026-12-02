@@ -1054,7 +1054,7 @@ class Session
             if ($pipe === false) break;
             $key = substr($data, $offset, $pipe - $offset);
             $offset = $pipe + 1;
-            $value = @unserialize(substr($data, $offset), ['allowed_classes' => true]);
+            $value = @unserialize(substr($data, $offset), ['allowed_classes' => false]);
             if ($value === false && substr($data, $offset, 2) !== 'b:0;') {
                 break;
             }
