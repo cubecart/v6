@@ -126,8 +126,10 @@ class Language
         // selecting an already-configured language.
         $req_host = !empty($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : parse_url(CC_STORE_URL, PHP_URL_HOST);
 
+        $lang_from_domain = false;
         if(defined('ADMIN_CP') && ADMIN_CP == false && !empty($d) && isset($d[$req_host]) && !empty($d[$req_host])) {
             $this->_language = $d[$req_host];
+            $lang_from_domain = true; // A language with its own domain is the canonical page for it
         } else if (isset($GLOBALS['session'])) {
             //If the language is trying to be changed try to change it
             if (((isset($_POST['set_language']) && ($switch = $_POST['set_language']) || isset($_GET['set_language']) && ($switch = $_GET['set_language']))) && $this->_valid($switch)) {
@@ -175,7 +177,7 @@ class Language
         } else {
             $this->_language = 'en-GB';
         }
-        if(!defined('CC_IN_SETUP') && $this->_language !== $GLOBALS['config']->get('config', 'default_language')) {
+        if(!defined('CC_IN_SETUP') && !$lang_from_domain && $this->_language !== $GLOBALS['config']->get('config', 'default_language')) {
             header("X-Robots-Tag: noindex");
         }
         $GLOBALS['smarty']->assign("CURRENT_LANGUAGE", $this->_language);
