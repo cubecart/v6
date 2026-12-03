@@ -3557,7 +3557,7 @@ class Cubecart
                         $GLOBALS['tax']->loadTaxes(($GLOBALS['config']->get('config', 'basket_tax_by_delivery')) ? $order['country'] : $order['country_d']);
                         foreach ($taxes as $vat) {
                             $detail = $GLOBALS['tax']->fetchTaxDetails($vat['tax_id']);
-                            $vars['taxes'][] = array('name' => Order::displayTaxName($detail), 'value' => $GLOBALS['tax']->priceFormat($vat['amount'], true), 'included' => $tax_inclusive);
+                            $vars['taxes'][] = array('name' => Order::displayTaxName($detail), 'value' => $GLOBALS['tax']->priceFormat($vat['amount'], true), 'included' => Order::taxRowIncluded($vat['tax_id'], $tax_inclusive));
                         }
                     } else {
                         $vars['taxes'][] = array('name' => $GLOBALS['language']->basket['total_tax'], 'value' => $GLOBALS['tax']->priceFormat($order['total_tax']), 'included' => $tax_inclusive);
@@ -3735,7 +3735,7 @@ class Cubecart
                         $GLOBALS['tax']->loadTaxes(($GLOBALS['config']->get('config', 'basket_tax_by_delivery')) ? $order['country'] : $order['country_d']);
                         foreach ($taxes as $vat) {
                             $detail = $GLOBALS['tax']->fetchTaxDetails($vat['tax_id']);
-                            $vars['taxes'][] = array('name' => Order::displayTaxName($detail), 'value' => $GLOBALS['tax']->priceFormat($vat['amount'], true), 'included' => $tax_inclusive);
+                            $vars['taxes'][] = array('name' => Order::displayTaxName($detail), 'value' => $GLOBALS['tax']->priceFormat($vat['amount'], true), 'included' => Order::taxRowIncluded($vat['tax_id'], $tax_inclusive));
                         }
                     } else {
                         $vars['taxes'][] = array('name' => $GLOBALS['language']->basket['total_tax'], 'value' => $GLOBALS['tax']->priceFormat($order['total_tax']), 'included' => $tax_inclusive);
@@ -3932,7 +3932,7 @@ class Cubecart
         $taxes = array();
         if (($rows = $GLOBALS['db']->select('CubeCart_order_tax', false, array('cart_order_id' => $order['cart_order_id']), false, false, false, false)) !== false) {
             foreach ($rows as $vat) {
-                $taxes[] = array('name' => Order::displayTaxName($GLOBALS['tax']->fetchTaxDetails($vat['tax_id'])), 'value' => $price($vat['amount']), 'included' => $tax_inclusive);
+                $taxes[] = array('name' => Order::displayTaxName($GLOBALS['tax']->fetchTaxDetails($vat['tax_id'])), 'value' => $price($vat['amount']), 'included' => Order::taxRowIncluded($vat['tax_id'], $tax_inclusive));
             }
         } else {
             $taxes[] = array('name' => $GLOBALS['language']->basket['total_tax'], 'value' => $price($order['total_tax']), 'included' => $tax_inclusive);

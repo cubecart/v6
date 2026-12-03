@@ -565,7 +565,7 @@ if (isset($_GET['action'])) {
                 foreach ($overview_summary_taxes as $overview_tax) {
                     $tax_data = $GLOBALS['tax']->fetchTaxDetails($overview_tax['tax_id']);
                     $overview_summary_tax['tax_name'] = Order::displayTaxName($tax_data);
-                    $overview_summary_tax['tax_included'] = $tax_inclusive;
+                    $overview_summary_tax['tax_included'] = Order::taxRowIncluded($overview_tax['tax_id'], $tax_inclusive);
                     $overview_summary_tax['tax_amount'] = $GLOBALS['tax']->priceFormat($overview_tax['amount']);
                     $smarty_data['tax_summary'][] = $overview_summary_tax;
                 }
@@ -772,7 +772,7 @@ if (isset($_GET['action'])) {
                 foreach ($taxes as $vat) {
                     $detail = Tax::getInstance()->fetchTaxDetails($vat['tax_id']);
                     $tax_label = Order::displayTaxName($detail);
-                    $summary['taxes'][] = array('display' => $tax_label, 'name' => $tax_label, 'value' => Tax::getInstance()->priceFormat($vat['amount'], true), 'included' => $print_inclusive);
+                    $summary['taxes'][] = array('display' => $tax_label, 'name' => $tax_label, 'value' => Tax::getInstance()->priceFormat($vat['amount'], true), 'included' => Order::taxRowIncluded($vat['tax_id'], $print_inclusive));
                 }
             } else {
                 $summary['taxes'][] = array('name' => $lang['basket']['total_tax'], 'value' => Tax::getInstance()->priceFormat($summary['total_tax']));

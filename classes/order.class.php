@@ -362,7 +362,7 @@ class Order
                 // Prefix rather than alter the layout: email templates live in the
                 // database once a store has saved one, so a template change would
                 // never reach them.
-                $tax['tax_name']  = ($email_inclusive ? $GLOBALS['language']->common['includes'].' ' : '').$tax_data['name'];
+                $tax['tax_name']  = (self::taxRowIncluded($order_tax['tax_id'], $email_inclusive) ? $GLOBALS['language']->common['includes'].' ' : '').$tax_data['name'];
                 //$tax['tax_percent'] = sprintf('%.3F',$tax_data['tax_percent']);
                 $tax['tax_percent'] = floatval($tax_data['tax_percent']); // get rid of zeroes
                 $tax['tax_amount']  = Tax::getInstance()->priceFormat($order_tax['amount']);
@@ -539,6 +539,20 @@ class Order
             }
         }
         return $tariffs;
+    }
+
+    /**
+     * Whether a stored tax row was inside the price
+     *
+     * Import tariffs ('i'-prefixed tax_id) are always charged on top.
+     *
+     * @param string $tax_id
+     * @param bool $inclusive
+     * @return bool
+     */
+    public static function taxRowIncluded($tax_id, $inclusive)
+    {
+        return $inclusive && strpos((string)$tax_id, 'i') !== 0;
     }
 
     /**
