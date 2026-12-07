@@ -2776,6 +2776,8 @@ This email is sent from the store's master email address but it is possible to r
     <string name="currency_decimal_places" introduced="5.0.0"><![CDATA[Decimal Places]]></string>
     <string name="currency_ecb" introduced="5.0.0"><![CDATA[Fetch Rates]]></string>
     <string name="currency_exchange_rate" introduced="5.0.0"><![CDATA[Exchange Rate]]></string>
+    <string name="currency_rate_bank" introduced="6.9.0"><![CDATA[Central Bank Code]]></string>
+    <string name="currency_rate_bank_help" introduced="6.9.0"><![CDATA[Leave empty to fetch European Central Bank rates. Enter a central bank code such as rbi, cbn or sama to fetch that bank's official rates instead.]]></string>
     <string name="currency_iso" introduced="5.0.0"><![CDATA[ISO Code]]></string>
     <string name="currency_name" introduced="5.0.0"><![CDATA[Currency Name]]></string>
     <string name="currency_symbol_left" introduced="5.0.0"><![CDATA[Symbol Left]]></string>
