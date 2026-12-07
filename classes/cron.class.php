@@ -13,9 +13,27 @@
 class Cron
 {
     public function updateExchangeRates($currency = '', $echo = true) {
-        ## European Central Bank
         $output = array();
-        if (($request = new Request('www.ecb.europa.eu', '/stats/eurofxref/eurofxref-daily.xml')) !== false) {
+        $fx = array();
+        $updated = 0;
+        $source = 'ECB';
+        $bank = (isset($GLOBALS['config']) && is_object($GLOBALS['config'])) ? strtolower(trim((string)$GLOBALS['config']->get('config', 'exchange_rate_bank'))) : '';
+        if (!empty($bank)) {
+            ## Official table of the central bank set in Store Settings > Currencies
+            $source = 'central bank ('.$bank.')';
+            if (($request = new Request('allratestoday.com', '/api/open/central-bank/'.rawurlencode($bank), 443, false, true, 10)) !== false) {
+                $request->setMethod('get');
+                $request->setSSL();
+                if(defined('CC_IN_SETUP')) {
+                    $request->skiplog(true);
+                }
+                $table = json_decode((string)$request->send(), true);
+                if (is_array($table) && !empty($table['rates']) && is_array($table['rates'])) {
+                    list($fx, $updated) = $this->_centralBankRates($table);
+                }
+            }
+        } elseif (($request = new Request('www.ecb.europa.eu', '/stats/eurofxref/eurofxref-daily.xml')) !== false) {
+            ## European Central Bank
             $request->setMethod('get');
             $request->setSSL();
             if(defined('CC_IN_SETUP')) {
@@ -32,28 +50,34 @@ class Cron
                     }
                     $fx['EUR'] = 1;
                     $updated = strtotime((string)$xml->Cube->Cube->attributes()->time);
-                    # Get the divisor
-                    if(empty($currency)) {
-                        $currency = $GLOBALS['config']->get('config', 'default_currency');
-                    }
-                    $currency = strtoupper($currency);
-                    if (!isset($fx[$currency])) {
-                        trigger_error('Default currency '.$currency.' is not available from the ECB exchange rate feed.', E_USER_WARNING);
-                        throw new Exception('Default currency '.$currency.' not in ECB feed');
-                    }
-                    $base  = (1/$fx[$currency]);
-                    foreach ($fx as $code => $rate) {
-                        $value = ($base/(1/$rate));
-                        $output[] = array(
-                            'currency' => $code,
-                            'rate' => $value,
-                            'time' => $updated
-                        );
-                        $GLOBALS['db']->update('CubeCart_currency', array('value' => $value, 'updated' => $updated), array('code' => $code), true);
-                    }
                 } catch (Exception $e) {
                     trigger_error($e->getMessage(), E_USER_WARNING);
                 }
+            }
+        }
+        if (!empty($fx)) {
+            try {
+                # Get the divisor
+                if(empty($currency)) {
+                    $currency = $GLOBALS['config']->get('config', 'default_currency');
+                }
+                $currency = strtoupper($currency);
+                if (!isset($fx[$currency])) {
+                    trigger_error('Default currency '.$currency.' is not available from the '.$source.' exchange rate feed.', E_USER_WARNING);
+                    throw new Exception('Default currency '.$currency.' not in '.$source.' feed');
+                }
+                $base  = (1/$fx[$currency]);
+                foreach ($fx as $code => $rate) {
+                    $value = ($base/(1/$rate));
+                    $output[] = array(
+                        'currency' => $code,
+                        'rate' => $value,
+                        'time' => $updated
+                    );
+                    $GLOBALS['db']->update('CubeCart_currency', array('value' => $value, 'updated' => $updated), array('code' => $code), true);
+                }
+            } catch (Exception $e) {
+                trigger_error($e->getMessage(), E_USER_WARNING);
             }
         }
         if($echo) {
@@ -61,6 +85,67 @@ class Cron
         } else {
             return $output;
         }
+    }
+
+    /**
+     * Turn a central bank table into units of each currency per one unit of the
+     * bank's home currency, the same shape as the ECB feed with EUR = 1.
+     *
+     * Rows are "1 base = value quote". The home currency is the code on every row.
+     * A published middle rate is used, otherwise the mean of buy and sell.
+     *
+     * @param array $table
+     * @return array array($fx, $updated)
+     */
+    private function _centralBankRates($table)
+    {
+        $counts = array();
+        $rows = array();
+        foreach ($table['rates'] as $row) {
+            if (!isset($row['base'], $row['quote'], $row['type'], $row['value']) || (float)$row['value'] <= 0) {
+                continue;
+            }
+            $base = strtoupper($row['base']);
+            $quote = strtoupper($row['quote']);
+            $rows[] = array($base, $quote, strtolower($row['type']), (float)$row['value']);
+            $counts[$base] = isset($counts[$base]) ? $counts[$base] + 1 : 1;
+            $counts[$quote] = isset($counts[$quote]) ? $counts[$quote] + 1 : 1;
+        }
+        if (empty($rows)) {
+            return array(array(), 0);
+        }
+        arsort($counts);
+        $home = key($counts);
+        $mid = array();
+        $buy_sell = array();
+        foreach ($rows as $row) {
+            list($base, $quote, $type, $value) = $row;
+            if ($quote == $home && $base != $home) {
+                $code = $base;
+                $per_home = 1 / $value;
+            } elseif ($base == $home && $quote != $home) {
+                $code = $quote;
+                $per_home = $value;
+            } else {
+                continue;
+            }
+            if (in_array($type, array('reference', 'middle', 'mid', 'official'))) {
+                if (!isset($mid[$code])) {
+                    $mid[$code] = $per_home;
+                }
+            } elseif (in_array($type, array('buy', 'sell'))) {
+                $buy_sell[$code][$type] = $per_home;
+            }
+        }
+        $fx = $mid;
+        foreach ($buy_sell as $code => $pair) {
+            if (!isset($fx[$code]) && isset($pair['buy'], $pair['sell'])) {
+                $fx[$code] = ($pair['buy'] + $pair['sell']) / 2;
+            }
+        }
+        $fx[$home] = 1;
+        $updated = !empty($table['rate_date']) ? strtotime($table['rate_date']) : time();
+        return array($fx, $updated);
     }
     public function clearCache() {
         return $GLOBALS['cache']->clear();
