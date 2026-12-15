@@ -216,11 +216,14 @@ if($product) {
 
     $per_page = 25;
     $page = (isset($_GET['page']) && is_numeric($_GET['page'])) ? (int)$_GET['page'] : 1;
-    $query = 'SELECT `C`.`customer_id`, `C`.`first_name`, `C`.`last_name`, `C`.`email`, SUM(`I`.`quantity`) AS `purchases` FROM `'.$prefix.'CubeCart_order_inventory` AS `I` INNER JOIN `'.$prefix.'CubeCart_order_summary` AS `S` ON `I`.`cart_order_id` = `S`.`cart_order_id` INNER JOIN `'.$prefix.'CubeCart_customer` AS `C` ON `S`.`customer_id` = `C`.`customer_id` WHERE `S`.`status` IN('.$sales_statuses.') AND `I`.`product_id` = '.$product_id.$where_date.' GROUP BY `C`.`customer_id`, `C`.`first_name`, `C`.`last_name`, `C`.`email` ORDER BY SUM(`I`.`quantity`) DESC';
+    $query = 'SELECT `C`.`customer_id`, `C`.`first_name`, `C`.`last_name`, `C`.`email`, SUM(`I`.`quantity`) AS `purchases` FROM `'.$prefix.'CubeCart_order_inventory` AS `I` INNER JOIN `'.$prefix.'CubeCart_order_summary` AS `S` ON `I`.`cart_order_id` = `S`.`cart_order_id` INNER JOIN `'.$prefix.'CubeCart_customer` AS `C` ON `S`.`customer_id` = `C`.`customer_id` WHERE `S`.`status` IN('.$sales_statuses.') AND `I`.`product_id` = '.$product_id.$where_date.' GROUP BY `C`.`customer_id`, `C`.`first_name`, `C`.`last_name`, `C`.`email` ORDER BY SUM(`I`.`quantity`) DESC, `C`.`customer_id` ASC';
     $customers = $GLOBALS['db']->query($query, $per_page, $page);
 
     $GLOBALS['smarty']->assign('CUSTOMERS', $customers);
-    $GLOBALS['smarty']->assign('PAGINATION', $GLOBALS['db']->pagination(false, $per_page, $page, 5, 'page'));
+    // query() only knows how many rows this page has, so count every buyer for the page links
+    $buyers = $GLOBALS['db']->query('SELECT COUNT(DISTINCT `C`.`customer_id`) AS `total` FROM '.$base_join.' INNER JOIN `'.$prefix.'CubeCart_customer` AS `C` ON `S`.`customer_id` = `C`.`customer_id` WHERE '.$sales_where);
+    $total_buyers = $buyers ? (int)$buyers[0]['total'] : 0;
+    $GLOBALS['smarty']->assign('PAGINATION', $GLOBALS['db']->pagination($total_buyers, $per_page, $page, 5, 'page'));
 
 } else {
     $GLOBALS['smarty']->assign('PRODUCT', false);
