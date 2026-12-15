@@ -63,6 +63,13 @@ if (isset($_POST['update_manual']) && Admin::getInstance()->permissions('setting
             }
         }
     }
+    if (isset($_POST['exchange_rate_bank'])) {
+        $bank = strtolower(preg_replace('/[^a-z0-9_-]/i', '', (string)$_POST['exchange_rate_bank']));
+        if ($bank !== (string)$GLOBALS['config']->get('config', 'exchange_rate_bank')) {
+            $GLOBALS['config']->set('config', 'exchange_rate_bank', $bank);
+            $updated = true;
+        }
+    }
     if (isset($_POST['default_currency']) && !empty($_POST['default_currency'])) {
         $new_default = (string)$_POST['default_currency'];
         if ($new_default !== $GLOBALS['config']->get('config', 'default_currency')) {
@@ -99,6 +106,7 @@ $GLOBALS['main']->addTabControl($lang['settings']['tab_currency_rate'], 'exchang
 $GLOBALS['main']->addTabControl($lang['settings']['tab_currency_add'], 'addrate');
 
 $GLOBALS['smarty']->assign('DEFAULT_CURRENCY', $GLOBALS['config']->get('config', 'default_currency'));
+$GLOBALS['smarty']->assign('EXCHANGE_RATE_BANK', $GLOBALS['config']->get('config', 'exchange_rate_bank'));
 if (($currencies = $GLOBALS['db']->select('CubeCart_currency', false, false, array('active' => 'DESC', 'name' => 'ASC'))) !== false) {
     foreach ($currencies as $currency) {
         $currency['updated'] = formatTime($currency['updated']);

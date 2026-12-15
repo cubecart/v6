@@ -50,6 +50,9 @@
 	  {/foreach}
 	  </tbody>
 	</table>
+	<fieldset><legend>{$LANG.settings.currency_ecb}</legend>
+	  <div><label for="exchange_rate_bank">{$LANG.settings.currency_rate_bank}</label><span><input name="exchange_rate_bank" id="exchange_rate_bank" type="text" class="textbox" value="{$EXCHANGE_RATE_BANK}" placeholder="ecb" title="{$LANG.settings.currency_rate_bank_help}"></span></div>
+	</fieldset>
 	
 		{if isset($PLUGIN_TABS)}
 	{foreach from=$PLUGIN_TABS item=tab}
