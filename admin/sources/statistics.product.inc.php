@@ -26,7 +26,9 @@ if (!function_exists('secondsToTime')) {
 }
 
 $product_id = (int)$_GET['product_id'];
-$product = $GLOBALS['catalogue']->getProductData($product_id, 1, false, 10, 1, false, null, false);
+// Read directly: getProductData() only returns products that are live on the storefront
+$product = $GLOBALS['db']->select('CubeCart_inventory', false, array('product_id' => $product_id), false, 1, false, false);
+$product = $product ? $product[0] : false;
 if($product) {
     $master_image = $GLOBALS['gui']->getProductImage($product_id);
     $product['image'] = $master_image;
