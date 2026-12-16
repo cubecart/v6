@@ -20,19 +20,20 @@ $GLOBALS['smarty']->assign('MODE', isset($_GET['prices']) ? 'prices' : 'assign_o
 ### handle post and save
 if (Admin::getInstance()->permissions('products', CC_PERM_EDIT, true) && isset($_POST) && is_array($_POST) && count($_POST)>0) {
 
-    ## Assign products to categories
+    $category_ids = isset($_POST['category']) && is_array($_POST['category']) ? array_map('intval', array_filter($_POST['category'], 'is_numeric')) : array();
+    $product_ids = array();
+    $prices_updated = false;
+
+    ## Assign products to categories, never from the bulk price form
     $products_assigned = false;
-    if (is_array($_POST['category']) && is_array($_POST['product'])) {
+    if (!isset($_GET['prices']) && $category_ids && isset($_POST['product']) && is_array($_POST['product'])) {
         foreach ($_POST['product'] as $product_id) {
-            if (!is_numeric($product_id) || !is_array($_POST['category'])) {
+            if (!is_numeric($product_id)) {
                 continue;
             }
             //Delete all the category related to comming product id  to fix bug 2840
             $GLOBALS['db']->delete('CubeCart_category_index', array('product_id' => (int)$product_id));
-            foreach ($_POST['category'] as $category_id) {
-                if (!is_numeric($category_id)) {
-                    continue;
-                }
+            foreach ($category_ids as $category_id) {
                 if($GLOBALS['db']->insert('CubeCart_category_index', array('cat_id' => (int)$category_id, 'product_id' => (int)$product_id, 'primary' => 1))) {
                     $GLOBALS['db']->update('CubeCart_inventory', array('cat_id' => (int)$category_id), array('product_id' => (int)$product_id));
                     $products_assigned = true;
@@ -41,10 +42,10 @@ if (Admin::getInstance()->permissions('products', CC_PERM_EDIT, true) && isset($
         }
     }
 
-    if ($_POST['price']['what']=='products') {
-        $product_ids = $_POST['product'];
-    } elseif (array_map('ctype_digit', $_POST['category'])) {
-        if ($category_products = $GLOBALS['db']->select('CubeCart_category_index', array('DISTINCT' => 'product_id'), array('cat_id' => $_POST['category']))) {
+    if (isset($_POST['price']['what']) && $_POST['price']['what'] == 'products') {
+        $product_ids = isset($_POST['product']) ? $_POST['product'] : array();
+    } elseif ($category_ids) {
+        if ($category_products = $GLOBALS['db']->select('CubeCart_category_index', array('DISTINCT' => 'product_id'), array('cat_id' => $category_ids))) {
             foreach ($category_products as $category_product) {
                 $product_ids[] = $category_product['product_id'];
             }
@@ -52,8 +53,9 @@ if (Admin::getInstance()->permissions('products', CC_PERM_EDIT, true) && isset($
     }
 
     if (is_array($product_ids) && isset($_POST['price']) && is_array($_POST['price']) && Admin::getInstance()->permissions('products', CC_PERM_EDIT)) {
-        $prices_updated = false;
-        if (!empty($_POST['price']['value']) && is_numeric($_POST['price']['value'])) {
+        ## Zero is only a change when prices are set to it
+        $set_to = strtolower($_POST['price']['method']) != 'percent' && isset($_POST['price']['action']) && $_POST['price']['action'] === '2';
+        if (isset($_POST['price']['value']) && is_numeric($_POST['price']['value']) && ((float)$_POST['price']['value'] != 0 || $set_to)) {
             ## Update prices by x amount/percent
             foreach ($product_ids as $product_id) {
                 if (!is_numeric($product_id)) {

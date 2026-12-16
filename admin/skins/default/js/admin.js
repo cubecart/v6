@@ -336,7 +336,7 @@ $(document).ready(function() {
                     }
                 }
                 var stepsComplete = allValid;
-                var itemsValid = $("#selected_products input[name='product[]']").length > 0 || ($("input[name='category[]']:checked").length > 0 && $("#bulk_price_target").val() === 'categories');
+                var itemsValid = $("#bulk_price_target").val() === 'categories' ? $("input[name='category[]']:checked").length > 0 : $("#selected_products input[name='product[]']").length > 0;
                 if (!itemsValid) allValid = false;
                 $("#bulk_price_save").prop('disabled', !allValid);
 
