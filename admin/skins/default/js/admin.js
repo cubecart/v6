@@ -848,7 +848,7 @@ $(document).ready(function() {
             $('#clear_cache_master a').attr('href', ccBase[0] + e);
         }
         ccSyncActionTabs(e);
-        $("#previous-tab").val(e), $("input.previous-tab").val(e), window.scrollTo(-81, 0)
+        ccSetPreviousTab(e), window.scrollTo(-81, 0)
     }).on("click", function() {
         var t = $(this).children("a").attr("href");
         var e = 0;
@@ -866,7 +866,7 @@ $(document).ready(function() {
         if (t && t.charAt(0) === '#') ccSyncActionTabs(t);
         if ($("#navigation").height() < e && $("#page_content").css('min-height',e + 100 +'px'), "#sidebar" == t) return $("#sidebar_control").trigger("click"), !1;
         if (t.match(/^#/)) {
-            if (document.location.hash = t, $(".tab").removeClass("tab-selected"), $(this).addClass("tab-selected"), $("div.tab_content").hide(), t.length > 1 && $(t).show(), window.scrollTo(-81, 0), $("#previous-tab").val(t), $("input.previous-tab").val(t), $("#wikihelp").exists()) {
+            if (document.location.hash = t, $(".tab").removeClass("tab-selected"), $(this).addClass("tab-selected"), $("div.tab_content").hide(), t.length > 1 && $(t).show(), window.scrollTo(-81, 0), ccSetPreviousTab(t), $("#wikihelp").exists()) {
                 var i = $("#wikihelp").attr("href"),
                     a = i.split("#");
                 $("#wikihelp").attr("href", a[0] + t)
@@ -1820,6 +1820,11 @@ $(document).on('click', '.fm-search-clear', function(e) {
     $('.form_control.fm-bulk-actions').show();
     $('#fm-search-term').val('').trigger('focus');
 });
+
+// Sent without the "#": ModSecurity rules for Drupal block values such as "#Options"
+function ccSetPreviousTab(tab) {
+    $('#previous-tab, input.previous-tab').val(String(tab).replace(/^#/, ''));
+}
 
 /* For action tabs registered with a `[#tab => url]` map (data-action-map),
    swap the rendered href to match the currently active tab. Called on page-load

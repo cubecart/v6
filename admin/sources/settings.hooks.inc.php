@@ -214,7 +214,7 @@ if (Admin::getInstance()->permissions('maintenance', CC_PERM_EDIT)) {
                     $GLOBALS['hooks']->clearCache();
                 }
                 if (isset($_POST['submit_cont'])) {
-                    $tab = !empty($_POST['previous-tab']) ? preg_replace('/[^a-z0-9_#-]/i', '', $_POST['previous-tab']) : '#hook_code';
+                    $tab = !empty($_POST['previous-tab']) ? '#'.preg_replace('/[^a-z0-9_-]/i', '', $_POST['previous-tab']) : '#hook_code';
                     httpredir(currentPage().$tab);
                 }
                 httpredir(currentPage(array('action', 'hook_id')));
