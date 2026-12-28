@@ -3038,6 +3038,8 @@ class Catalogue
             } elseif (strtolower($search_data) == 'sale') {
                 if (isset($_GET['sort']) && is_array($_GET['sort'])) {
                     foreach ($_GET['sort'] as $field => $direction) {
+                        // A sort field is a plain column name
+                        $field = preg_match('/^[a-zA-Z0-9_]+$/', (string)$field) ? $field : 'price';
                         $order[$field] = (strtolower($direction) == 'asc') ? 'ASC' : 'DESC';
                         break;
                     }
