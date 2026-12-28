@@ -285,13 +285,13 @@ class Admin
                 // Do they have permission to be here?
                 if (isset($this->_permissions[$section_id])) {
                     // Check Section specific permissions
-                    if ($this->_permissions[$section_id] & $level) {
+                    if (((int)$this->_permissions[$section_id] & $level) === $level) {
                         $allowed = true;
                         continue;
                     }
                 } elseif (isset($this->_permissions[0])) {
                     // Check global permissions
-                    if ($this->_permissions[0] & $level) {
+                    if (((int)$this->_permissions[0] & $level) === $level) {
                         $allowed = true;
                         continue;
                     }
