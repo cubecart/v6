@@ -147,6 +147,8 @@ $method_labels = array(
 if ($email_logs!==false) {
     foreach ($email_logs as $row) {
         $row['to_email'] = array();
+        // A subject is plain text, however it was logged. It is brought to one form here: encoded once, to print as text.
+        $row['subject'] = htmlspecialchars(html_entity_decode((string)$row['subject'], ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $row['email_method_label'] = isset($method_labels[$row['email_method']])
             ? $method_labels[$row['email_method']]
             : $row['email_method'];

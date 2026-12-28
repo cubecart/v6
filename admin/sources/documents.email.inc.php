@@ -482,7 +482,7 @@ if (isset($_POST['template_default']) && ctype_digit($_POST['template_default'])
     httpredir(currentPage());
 }
 
-if (isset($_POST['template'])) {
+if (isset($_POST['template']) && Admin::getInstance()->permissions('documents', CC_PERM_EDIT)) {
     $_POST['template']['content_html'] = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $GLOBALS['RAW']['POST']['template']['content_html']);
 
     ## Save/Update Template
@@ -509,7 +509,7 @@ if (isset($_POST['template'])) {
         $proceed = false;
     }
     
-    if ($proceed && Admin::getInstance()->permissions('documents', CC_PERM_EDIT)) {
+    if ($proceed) {
         if (isset($_POST['template']['template_id']) && is_numeric($_POST['template']['template_id'])) {
             $GLOBALS['db']->update('CubeCart_email_template', $_POST['template'], array('template_id' => (int)$_POST['template']['template_id']));
             $GLOBALS['main']->successMessage($lang['email']['notify_template_update']);
