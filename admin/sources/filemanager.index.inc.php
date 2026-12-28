@@ -16,13 +16,24 @@ if (!defined('CC_INI_SET')) {
 Admin::getInstance()->permissions('filemanager', CC_PERM_READ, true);
 
 
-if(isset($_GET['download_file']) && !empty($_GET['download_file'])) {
+if(isset($_GET['download_file']) && !empty($_GET['download_file']) && is_string($_GET['download_file'])) {
     $file = base64_decode($_GET['download_file']);
     $file = ltrim($file, DIRECTORY_SEPARATOR);
     $file = ltrim($file, '/');
     $file = CC_ROOT_DIR.'/'.$file;
     $real = realpath($file);
-    if($real !== false && strpos($real, realpath(CC_ROOT_DIR).DIRECTORY_SEPARATOR) === 0 && is_file($real)) {
+    // Only files the file manager looks after can be downloaded: those in the files and images/source folders
+    $deliver = false;
+    if($real !== false && is_file($real) && substr(basename($real), 0, 1) !== '.') {
+        foreach (array(CC_ROOT_DIR.'/files', CC_ROOT_DIR.'/images/source') as $folder) {
+            $folder = realpath($folder);
+            if ($folder !== false && strpos($real, $folder.DIRECTORY_SEPARATOR) === 0) {
+                $deliver = true;
+                break;
+            }
+        }
+    }
+    if($deliver) {
         deliverFile($real);
     }
 }
