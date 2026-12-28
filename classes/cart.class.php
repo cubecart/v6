@@ -578,7 +578,15 @@ class Cart
                 
                 if($coupon['coupon_per_customer']>0) {
                     if (!empty($customer_id) || !empty($email)) {
-                        $usage = $GLOBALS['db']->select('CubeCart_customer_coupon', array('used'), "`coupon` = '$code' AND (`email` = '$email' OR `customer_id` =  ".(int)$customer_id.")", false, 1, false, false);
+                        // Look the use up by the coupon's own code, with the email and customer matched exactly
+                        $used_by = array();
+                        if (!empty($email)) {
+                            $used_by[] = '`email` = '.$GLOBALS['db']->sqlSafe($email, true);
+                        }
+                        if ((int)$customer_id > 0) {
+                            $used_by[] = '`customer_id` = '.(int)$customer_id;
+                        }
+                        $usage = empty($used_by) ? false : $GLOBALS['db']->select('CubeCart_customer_coupon', array('used'), '`coupon` = '.$GLOBALS['db']->sqlSafe($coupon['code'], true).' AND ('.implode(' OR ', $used_by).')', array('used' => 'DESC'), 1, false, false);
                         if($usage && $usage[0]['used']>= $coupon['coupon_per_customer']) {
                             // Coupon is no longer valid
                             $GLOBALS['gui']->setError($GLOBALS['language']->checkout['error_voucher_used_already']);
