@@ -1024,14 +1024,16 @@ class Order
         foreach ($coupon_data as $k => $data) {
             if ($data['gc']) {
                 // Update gift certificate balance
-                $GLOBALS['db']->update('CubeCart_coupons', array('discount_price' => $data['remainder']), array('code' => $data['voucher']));
+                $GLOBALS['db']->update('CubeCart_coupons', array('discount_price' => $data['remainder']), '`code` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true));
             } else {
                 // Update usage count
-                $GLOBALS['db']->update('CubeCart_coupons', array('count' => '+1'), array('code' => $data['voucher']));
-                if($GLOBALS['db']->select('CubeCart_customer_coupon', '*', array('customer_id' => $customer_id), false, false, false, false)) {
-                    $GLOBALS['db']->update('CubeCart_customer_coupon', array('used' => '+1'), array('customer_id' => $customer_id, 'email' => $email, 'coupon' => $data['voucher']));
+                $GLOBALS['db']->update('CubeCart_coupons', array('count' => '+1'), '`code` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true));
+                // One row for each customer and coupon: an account is matched by its id, a guest by email
+                $used_by = ((int)$customer_id > 0) ? '`customer_id` = '.(int)$customer_id : '`customer_id` = 0 AND `email` = '.$GLOBALS['db']->sqlSafe($email, true);
+                if (($used = $GLOBALS['db']->select('CubeCart_customer_coupon', array('id'), '`coupon` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true).' AND '.$used_by, false, 1, false, false)) !== false) {
+                    $GLOBALS['db']->update('CubeCart_customer_coupon', array('used' => '+1'), array('id' => (int)$used[0]['id']));
                 } else {
-                    $GLOBALS['db']->insert('CubeCart_customer_coupon', array('coupon' => $data['voucher'],'used' => 1, 'customer_id' => $customer_id, 'email' => $email));
+                    $GLOBALS['db']->insert('CubeCart_customer_coupon', array('coupon' => $data['voucher'],'used' => 1, 'customer_id' => (int)$customer_id, 'email' => $email));
                 }
             }
         }
