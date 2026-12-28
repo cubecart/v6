@@ -3709,10 +3709,12 @@ class Cubecart
         } else {
 
             // Order lookup for unregistered users
-            if (isset($_REQUEST['cart_order_id']) && isset($_REQUEST['email']) && filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL) && Order::validOrderId(trim($_REQUEST['cart_order_id']))) {
+            if (isset($_REQUEST['cart_order_id']) && isset($_REQUEST['email']) && is_string($_REQUEST['cart_order_id']) && is_string($_REQUEST['email']) && filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL) && Order::validOrderId(trim($_REQUEST['cart_order_id']))) {
                 $GLOBALS['gui']->addBreadcrumb($GLOBALS['language']->orders['my_order'], currentPage());
-                $oid_field = $GLOBALS['config']->get('config', 'oid_col');
-                if (($orders = $GLOBALS['db']->select('CubeCart_order_summary', false, array('email' => $_REQUEST['email'], $oid_field => $_REQUEST['cart_order_id']))) !== false) {
+                $oid_field = ($GLOBALS['config']->get('config', 'oid_mode') == 'i' && in_array($GLOBALS['config']->get('config', 'oid_col'), array('id', 'custom_oid'), true)) ? $GLOBALS['config']->get('config', 'oid_col') : 'cart_order_id';
+                // The order number and the email address must both match exactly
+                $lookup = '`email` = '.$GLOBALS['db']->sqlSafe($_REQUEST['email'], true).' AND `'.$oid_field.'` = '.$GLOBALS['db']->sqlSafe(trim($_REQUEST['cart_order_id']), true);
+                if (($orders = $GLOBALS['db']->select('CubeCart_order_summary', false, $lookup)) !== false) {
                     $template = 'templates/content.receipt.php';
                     $order = $orders[0];
                     $GLOBALS['user']->setGhostId($order['customer_id']);
@@ -4142,25 +4144,22 @@ class Cubecart
      */
     private function _receipt()
     {
-        if (isset($_GET['cart_order_id']) && ($GLOBALS['user']->is() || isset($_GET['email']))) {
+        if (isset($_GET['cart_order_id']) && is_string($_GET['cart_order_id']) && ($GLOBALS['user']->is() || isset($_GET['email']))) {
             $customer_id = $GLOBALS['user']->getId();
             if (!$customer_id) {
                 $customer_id = $GLOBALS['user']->getGhostId();
             }
-            if (isset($_GET['email']) && filter_var($_GET['email'], FILTER_VALIDATE_EMAIL)) {
-                $where =  array(
-                    'cart_order_id' => $_GET['cart_order_id'],
-                    'email' => $_GET['email'],
-                );
-            } else {
-                $where =  array(
-                    'cart_order_id' => $_GET['cart_order_id'],
-                    'customer_id' => $customer_id,
-                );
+            // The order number must match exactly, together with the email address or the customer it belongs to
+            $where = false;
+            $order_number = '`cart_order_id` = '.$GLOBALS['db']->sqlSafe($_GET['cart_order_id'], true);
+            if (isset($_GET['email']) && is_string($_GET['email']) && filter_var($_GET['email'], FILTER_VALIDATE_EMAIL)) {
+                $where = $order_number.' AND `email` = '.$GLOBALS['db']->sqlSafe($_GET['email'], true);
+            } elseif ((int)$customer_id > 0) {
+                $where = $order_number.' AND `customer_id` = '.(int)$customer_id;
             }
-            if (($summaries = $GLOBALS['db']->select('CubeCart_order_summary', false, $where)) !== false) {
+            if ($where !== false && ($summaries = $GLOBALS['db']->select('CubeCart_order_summary', false, $where)) !== false) {
                 $summary = $summaries[0];
-                if (($products = $GLOBALS['db']->select('CubeCart_order_inventory', false, array('cart_order_id' => $_GET['cart_order_id']))) !== false) {
+                if (($products = $GLOBALS['db']->select('CubeCart_order_inventory', false, array('cart_order_id' => $summary['cart_order_id']))) !== false) {
                     foreach ($products as $item) {
                         $item['price_total'] = $GLOBALS['tax']->priceFormat(sprintf('%.2F', $item['price'] * $item['quantity']), true);
                         $item['price'] = $GLOBALS['tax']->priceFormat($item['price'], true);
