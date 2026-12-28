@@ -1145,7 +1145,7 @@ class Order
         $concat_params = $GLOBALS['config']->get('order','oid_concat');
         if($concat_params) {
             $concat_params = base64_decode($concat_params);
-            if(empty($concat_params)) {
+            if(empty($concat_params) || !$this->_validConcat($concat_params)) {
                 return false;
             } else {
                 $cart_order_id = $GLOBALS['db']->sqlSafe($cart_order_id);
@@ -1169,17 +1169,19 @@ class Order
      */
     public function setOrderFormat($oid_prefix, $oid_postfix, $oid_zeros, $oid_start, $set = false, $force_past_oids = false, $oid = 1)
     {
-        $oid_prefix = preg_replace('/[^\w\-\_]%/', '', $oid_prefix);
-        $oid_postfix = preg_replace('/[^\-\_\w]%/', '', $oid_postfix);
+        // Any printable text is allowed. It is escaped where the format is built, in _formatConcat().
+        $oid_prefix = substr(preg_replace('/[\x00-\x1f\x7f]/', '', (string)$oid_prefix), 0, 64);
+        $oid_postfix = substr(preg_replace('/[\x00-\x1f\x7f]/', '', (string)$oid_postfix), 0, 64);
         $oid_zeros = ctype_digit($oid_zeros) ? $oid_zeros : '0';
         $oid_start = ctype_digit($oid_start) ? $oid_start : '0';
 
         $lpad = empty($oid_zeros) ? "`id`+$oid_start" : "LPAD(`id`+$oid_start, $oid_zeros, 0)";
         $concat_params = $this->_formatConcat($oid_prefix).", $lpad, ".$this->_formatConcat($oid_postfix);
         $concat = "CONCAT(".$concat_params.")";
-        $GLOBALS['config']->set('order','oid_concat', base64_encode($concat_params));
 
         if ($set) {
+            // Saved only when the settings are saved, never by a preview
+            $GLOBALS['config']->set('order','oid_concat', base64_encode($concat_params));
             if (empty($oid_prefix) && empty($oid_postfix) && empty($oid_zeros) && empty($oid_start)) {
                 $GLOBALS['db']->misc("DROP TRIGGER IF EXISTS `custom_oid`");
                 $oid_col = 'id';
@@ -1475,11 +1477,25 @@ class Order
      */
     private function _formatConcat($string)
     {
+        $text = $GLOBALS['db']->sqlSafe((string)$string, true);
         if (strstr($string, '%')) {
-            return "DATE_FORMAT(NOW(), '$string')";
+            return "DATE_FORMAT(NOW(), $text)";
         } else {
-            return "'$string'";
+            return $text;
         }
+    }
+
+    /**
+     * Is a saved order number format in the shape setOrderFormat() builds?
+     *
+     * @param string $concat_params
+     * @return bool
+     */
+    private function _validConcat($concat_params)
+    {
+        $text = "(?:DATE_FORMAT\\(NOW\\(\\), '(?:[^'\\\\]|\\\\.)*'\\)|'(?:[^'\\\\]|\\\\.)*')";
+        $number = "(?:LPAD\\(`id`\\+\\d+, \\d+, 0\\)|`id`\\+\\d+)";
+        return (bool)preg_match('/^'.$text.', '.$number.', '.$text.'$/D', (string)$concat_params);
     }
 
     /**
