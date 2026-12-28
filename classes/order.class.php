@@ -621,6 +621,12 @@ class Order
                 return false;
             } // no order record
 
+            // A paid order takes its gift certificates and limited coupons first. If one no longer covers it, the order is held.
+            $paid_statuses = array(self::ORDER_PROCESS, self::ORDER_COMPLETE);
+            if (in_array((int)$status_id, $paid_statuses, true) && !in_array((int)$currentStatus[0]['status'], $paid_statuses, true) && !$this->_takeCoupons($order_id)) {
+                return false;
+            }
+
             // Insert order status if it's changed
             if ((int)$status_id !== (int)$currentStatus[0]['status'] || $force) {
                 $this->_addHistory($order_id, $status_id);
@@ -752,11 +758,6 @@ class Order
                             }
                         }
                     }
-                    if (isset($order_summary['coupon_data']) && !empty($order_summary['coupon_data'])) {
-                        $coupon_data = json_decode($order_summary['coupon_data'], true);
-                        $this->_processCoupons($order_summary['customer_id'], $order_summary['email'], $coupon_data);
-                    }
-
                 break;
 
                 case self::ORDER_COMPLETE:
@@ -920,6 +921,28 @@ class Order
                 httpredir('index.php');
                 return false;
             }
+            // A gift certificate or coupon may have been used up since it went into the basket. Check before payment starts.
+            if (isset($this->_basket['coupons']) && is_array($this->_basket['coupons']) && isset($GLOBALS['cart']) && $GLOBALS['cart'] instanceof Cart) {
+                foreach ($this->_basket['coupons'] as $key => $data) {
+                    if (!is_array($data) || empty($data['voucher'])) {
+                        continue;
+                    }
+                    $live = $GLOBALS['db']->select('CubeCart_coupons', array('status', 'discount_price', 'allowed_uses', 'count'), '`code` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true), false, 1, false, false);
+                    $gone = ($live === false || (int)$live[0]['status'] !== 1);
+                    if (!$gone && !empty($data['gc'])) {
+                        $gone = (round((float)$live[0]['discount_price'], 2) < round((float)($data['value'] ?? 0), 2));
+                    } elseif (!$gone) {
+                        $gone = ((int)$live[0]['allowed_uses'] > 0 && (int)$live[0]['count'] >= (int)$live[0]['allowed_uses']);
+                    }
+                    if ($gone) {
+                        $GLOBALS['cart']->discountRemove($key);
+                        $GLOBALS['cart']->save();
+                        $GLOBALS['gui']->setError($GLOBALS['language']->checkout['error_voucher_expired'], true);
+                        httpredir(currentPage(array('cart_order_id'), array('_a' => 'basket')));
+                        return false;
+                    }
+                }
+            }
             // Order Creation/Updating
             $this->_saveAddresses();
 
@@ -1020,22 +1043,110 @@ class Order
         return false;
     }
 
-    private function _processCoupons($customer_id, $email, $coupon_data = array()) {
-        foreach ($coupon_data as $k => $data) {
-            if ($data['gc']) {
-                // Update gift certificate balance
-                $GLOBALS['db']->update('CubeCart_coupons', array('discount_price' => $data['remainder']), '`code` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true));
+    /**
+     * Take an order's gift certificates and coupons when it is paid
+     *
+     * A certificate has the amount this order used taken from its balance, and a coupon is counted, once for each order.
+     * If a certificate's balance or a coupon's allowed uses no longer cover the order, nothing is taken, the order gets
+     * a note and false is returned, so the order stays as it is. A status change made in the admin is never held: it
+     * takes what is left and notes the shortfall.
+     *
+     * @param string $order_id
+     * @return bool
+     */
+    private function _takeCoupons($order_id)
+    {
+        $order = $GLOBALS['db']->select('CubeCart_order_summary', array('customer_id', 'email', 'coupon_data'), array('cart_order_id' => $order_id), false, 1, false, false);
+        if (!$order || empty($order[0]['coupon_data'])) {
+            return true;
+        }
+        $coupons = json_decode($order[0]['coupon_data'], true);
+        if (!is_array($coupons) || empty($coupons)) {
+            return true;
+        }
+        $table = '`'.$GLOBALS['config']->get('config', 'dbprefix').'CubeCart_coupons`';
+        $in_admin = (defined('CC_IN_ADMIN') && CC_IN_ADMIN);
+        $taken = $short = array();
+        foreach ($coupons as $key => $data) {
+            if (!is_array($data) || empty($data['voucher']) || !empty($data['taken'])) {
+                continue;
+            }
+            $code = $GLOBALS['db']->sqlSafe($data['voucher'], true);
+            if (!empty($data['gc'])) {
+                $used = sprintf('%.2F', max(0, (float)($data['value'] ?? 0) - (float)($data['remainder'] ?? 0)));
+                if ((float)$used > 0) {
+                    $GLOBALS['db']->misc('UPDATE '.$table.' SET `discount_price` = `discount_price` - '.$used.' WHERE `code` = '.$code.' AND `discount_price` >= '.$used, false);
+                    if ($GLOBALS['db']->affected() < 1) {
+                        $short[] = $data['voucher'];
+                        if (!$in_admin) {
+                            break;
+                        }
+                        $GLOBALS['db']->misc('UPDATE '.$table.' SET `discount_price` = 0 WHERE `code` = '.$code, false);
+                    }
+                }
+                $taken[$key] = array('gc' => true, 'used' => $used, 'short' => in_array($data['voucher'], $short, true));
             } else {
-                // Update usage count
-                $GLOBALS['db']->update('CubeCart_coupons', array('count' => '+1'), '`code` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true));
-                // One row for each customer and coupon: an account is matched by its id, a guest by email
-                $used_by = ((int)$customer_id > 0) ? '`customer_id` = '.(int)$customer_id : '`customer_id` = 0 AND `email` = '.$GLOBALS['db']->sqlSafe($email, true);
-                if (($used = $GLOBALS['db']->select('CubeCart_customer_coupon', array('id'), '`coupon` = '.$GLOBALS['db']->sqlSafe($data['voucher'], true).' AND '.$used_by, false, 1, false, false)) !== false) {
-                    $GLOBALS['db']->update('CubeCart_customer_coupon', array('used' => '+1'), array('id' => (int)$used[0]['id']));
+                $GLOBALS['db']->misc('UPDATE '.$table.' SET `count` = `count` + 1 WHERE `code` = '.$code.' AND (`allowed_uses` = 0 OR `count` < `allowed_uses`)', false);
+                if ($GLOBALS['db']->affected() < 1) {
+                    $exists = $GLOBALS['db']->select('CubeCart_coupons', array('coupon_id'), '`code` = '.$code, false, 1, false, false);
+                    if ($exists !== false) {
+                        $short[] = $data['voucher'];
+                        if (!$in_admin) {
+                            break;
+                        }
+                        $GLOBALS['db']->misc('UPDATE '.$table.' SET `count` = `count` + 1 WHERE `code` = '.$code, false);
+                    }
+                }
+                $this->_recordCouponUse($order[0]['customer_id'], $order[0]['email'], $data['voucher'], 1);
+                $taken[$key] = array('gc' => false);
+            }
+        }
+        if (!empty($short) && !$in_admin) {
+            // Put back what this order had already taken, so nothing is half done
+            foreach ($taken as $key => $done) {
+                $code = $GLOBALS['db']->sqlSafe($coupons[$key]['voucher'], true);
+                if ($done['gc']) {
+                    if ((float)$done['used'] > 0) {
+                        $GLOBALS['db']->misc('UPDATE '.$table.' SET `discount_price` = `discount_price` + '.$done['used'].' WHERE `code` = '.$code, false);
+                    }
                 } else {
-                    $GLOBALS['db']->insert('CubeCart_customer_coupon', array('coupon' => $data['voucher'],'used' => 1, 'customer_id' => (int)$customer_id, 'email' => $email));
+                    $GLOBALS['db']->misc('UPDATE '.$table.' SET `count` = `count` - 1 WHERE `code` = '.$code.' AND `count` > 0', false);
+                    $this->_recordCouponUse($order[0]['customer_id'], $order[0]['email'], $coupons[$key]['voucher'], -1);
                 }
             }
+            $this->addNote($order_id, sprintf($GLOBALS['language']->orders['voucher_held'], implode(', ', $short)), false);
+            return false;
+        }
+        foreach ($taken as $key => $done) {
+            $coupons[$key]['taken'] = 1;
+        }
+        if (!empty($taken)) {
+            $GLOBALS['db']->update('CubeCart_order_summary', array('coupon_data' => json_encode($coupons)), array('cart_order_id' => $order_id));
+        }
+        if (!empty($short)) {
+            $this->addNote($order_id, sprintf($GLOBALS['language']->orders['voucher_shortfall'], implode(', ', $short)), false);
+        }
+        return true;
+    }
+
+    /**
+     * Record one use of a coupon for a customer (or take one back)
+     *
+     * One row for each customer and coupon: an account is matched by its id, a guest by email.
+     *
+     * @param int $customer_id
+     * @param string $email
+     * @param string $voucher
+     * @param int $change 1 to record a use, -1 to take one back
+     */
+    private function _recordCouponUse($customer_id, $email, $voucher, $change = 1)
+    {
+        $used_by = ((int)$customer_id > 0) ? '`customer_id` = '.(int)$customer_id : '`customer_id` = 0 AND `email` = '.$GLOBALS['db']->sqlSafe($email, true);
+        $used = $GLOBALS['db']->select('CubeCart_customer_coupon', array('id', 'used'), '`coupon` = '.$GLOBALS['db']->sqlSafe($voucher, true).' AND '.$used_by, false, 1, false, false);
+        if ($used !== false) {
+            $GLOBALS['db']->update('CubeCart_customer_coupon', array('used' => max(0, (int)$used[0]['used'] + (int)$change)), array('id' => (int)$used[0]['id']));
+        } elseif ($change > 0) {
+            $GLOBALS['db']->insert('CubeCart_customer_coupon', array('coupon' => $voucher, 'used' => 1, 'customer_id' => (int)$customer_id, 'email' => $email));
         }
     }
 
