@@ -245,11 +245,8 @@ class ApiResource_Files extends ApiResource
         if ($name === '' || $name === null) {
             return false;
         }
-        // Block executable / handler extensions and the .php.something pattern.
-        if (preg_match('/(\.sh\.inc\.ini|\.htaccess|\.php|\.phar|\.phtml|\.php[3-6]|\.shtml|\.svg|\.cgi|\.pl|\.py|\.rb)$/i', $name)) {
-            return false;
-        }
-        if (preg_match('/\.php\./i', $name)) {
+        // The same list as every other upload route
+        if (FileManager::scriptLikeName($name)) {
             return false;
         }
         return $name;

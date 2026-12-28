@@ -2,7 +2,7 @@
 # refuse to execute it. Legitimate content (jpg/png/webp/etc.) is unaffected.
 Options -Indexes
 
-<FilesMatch "(?i)\.(php|phar|phtml|php[3-6]|shtml|cgi|pl|py|rb|sh)$">
+<FilesMatch "(?i)\.(php[0-9]*|phps|pht|phtm|phtml|phar|shtml|cgi)(\.|$)|\.(pl|py|rb|sh)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -22,6 +22,6 @@ Options -Indexes
     php_flag engine off
 </IfModule>
 
-RemoveHandler .php .phar .phtml .php3 .php4 .php5 .php6 .shtml .cgi .pl .py .rb .sh
-RemoveType .php .phar .phtml .php3 .php4 .php5 .php6 .shtml .cgi .pl .py .rb .sh
-AddType text/plain .php .phar .phtml .php3 .php4 .php5 .php6 .shtml .cgi .pl .py .rb .sh
+RemoveHandler .php .php3 .php4 .php5 .php6 .php7 .php8 .php9 .phps .pht .phtm .phtml .phar .shtml .cgi .pl .py .rb .sh
+RemoveType .php .php3 .php4 .php5 .php6 .php7 .php8 .php9 .phps .pht .phtm .phtml .phar .shtml .cgi .pl .py .rb .sh
+AddType text/plain .php .php3 .php4 .php5 .php6 .php7 .php8 .php9 .phps .pht .phtm .phtml .phar .shtml .cgi .pl .py .rb .sh

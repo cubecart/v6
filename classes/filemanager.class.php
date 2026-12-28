@@ -270,6 +270,7 @@ class FileManager
         $old_ext = strtolower(pathinfo($file['filename'], PATHINFO_EXTENSION));
         $new_ext = strtolower(pathinfo($upload['name'], PATHINFO_EXTENSION));
         if ($old_ext !== $new_ext) return false;
+        if (self::scriptLikeName($upload['name']) || self::scriptLikeName($file['filename'])) return false;
         $abs = $this->_manage_root.'/'.$file['filepath'].$file['filename'];
         if (!@move_uploaded_file($upload['tmp_name'], $abs)) return false;
         @chmod($abs, chmod_writable());
@@ -953,10 +954,38 @@ class FileManager
 
     public function filenameIsIllegal($file_name)
     {
-        if (preg_match('/(\.sh\.inc\.ini|\.htaccess|\.php|\.phar|\.phtml|\.php[3-6]|\.shtml|\.svg|\.cgi|\.pl|\.py|\.rb)$/i', $file_name)) {
+        return self::scriptLikeName($file_name);
+    }
+
+    /**
+     * Is this a name a web server could run as a script, or treat as its own settings? (true on illegal!)
+     *
+     * The one list for every upload route: the file manager, replacing a file and the REST files resource.
+     *
+     * @param string $file_name
+     * @return bool
+     */
+    public static function scriptLikeName($file_name)
+    {
+        $name = strtolower(basename(str_replace('\\', '/', (string)$file_name)));
+        $name = rtrim($name, ". \t\n\r\0\x0B");
+        // Nothing to judge, or a dot file such as .htaccess or .user.ini
+        if ($name === '' || $name[0] === '.') {
             return true;
-        } elseif (preg_match('/\.php\./i', $file_name)) {
-            return true;
+        }
+        $parts = explode('.', $name);
+        array_shift($parts);
+        $last = count($parts) - 1;
+        foreach ($parts as $i => $extension) {
+            $extension = trim($extension);
+            // These run wherever they sit in the name on some servers (photo.php8.jpg)
+            if (preg_match('/^(php\d*|phps|pht|phtm|phtml|phar|shtml|cgi)$/', $extension)) {
+                return true;
+            }
+            // These only matter as the final extension
+            if ($i === $last && preg_match('/^(pl|py|rb|sh|inc|ini|htaccess|htpasswd|svg)$/', $extension)) {
+                return true;
+            }
         }
         return false;
     }
