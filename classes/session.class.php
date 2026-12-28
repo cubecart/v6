@@ -666,7 +666,7 @@ class Session
     {
         if (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER'])) {
             //Make sure the referer is local and not the login
-            if (substr($_SERVER['HTTP_REFERER'], 0, strlen(CC_STORE_URL)) == CC_STORE_URL && $_SERVER['HTTP_REFERER'] != CC_STORE_URL.'index.php?_a=login') {
+            if (substr($_SERVER['HTTP_REFERER'], 0, strlen(CC_STORE_URL)) == CC_STORE_URL && $_SERVER['HTTP_REFERER'] != CC_STORE_URL.'index.php?_a=login' && strlen($_SERVER['HTTP_REFERER']) <= 2000 && !preg_match('/[^\x21-\x7e]|[\\"\'<>|]/', $_SERVER['HTTP_REFERER'])) {
                 $this->set('back', $_SERVER['HTTP_REFERER']);
             }
         }
@@ -734,7 +734,9 @@ class Session
         // Only write session_data if it changed
         $current_hash = md5(serialize($this->_data));
         if ($current_hash !== $this->_data_hash) {
-            $record['session_data'] = serialize($this->_data);
+            // The database layer strips backslashes from a value before it escapes it. Add them
+            // first, so that what is stored is exactly what was serialised.
+            $record['session_data'] = addslashes(serialize($this->_data));
         }
 
         //Use the instance because the global might be gone already
@@ -999,13 +1001,9 @@ class Session
 
             // Load session data
             if (!empty($current[0]['session_data'])) {
+                // Only data that decodes as written is used. Anything else starts an empty session.
                 $decoded = @unserialize($current[0]['session_data'], ['allowed_classes' => false]);
-                if (is_array($decoded)) {
-                    $this->_data = $decoded;
-                } else {
-                    // Migration: try PHP session format for old sessions
-                    $this->_data = $this->_decodePhpSession($current[0]['session_data']);
-                }
+                $this->_data = is_array($decoded) ? $decoded : array();
             }
 
             $this->set('ip_address', $current[0]['ip_address'], 'client');
@@ -1036,33 +1034,5 @@ class Session
 
         // Send/refresh session cookie
         $this->set_cookie($this->_session_name, $this->_session_id, time()+$this->_session_timeout);
-    }
-
-    /**
-     * Decode old PHP session serialization format for migration
-     *
-     * @param string $data PHP session serialized string
-     * @return array
-     */
-    private function _decodePhpSession($data)
-    {
-        $result = array();
-        $offset = 0;
-        $len = strlen($data);
-        while ($offset < $len) {
-            $pipe = strpos($data, '|', $offset);
-            if ($pipe === false) break;
-            $key = substr($data, $offset, $pipe - $offset);
-            $offset = $pipe + 1;
-            $value = @unserialize(substr($data, $offset), ['allowed_classes' => false]);
-            if ($value === false && substr($data, $offset, 2) !== 'b:0;') {
-                break;
-            }
-            $result[$key] = $value;
-            // Advance past the serialized value
-            $serialized = serialize($value);
-            $offset += strlen($serialized);
-        }
-        return $result;
     }
 }
