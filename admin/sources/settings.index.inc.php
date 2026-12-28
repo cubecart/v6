@@ -19,7 +19,7 @@ Admin::getInstance()->permissions('settings', CC_PERM_READ, true);
 // Config values that are secrets: never rendered into the page source, kept on an empty save (#4325).
 $secret_config_keys = array('email_smtp_password', 'recaptcha_secret_key', 'csrf_key');
 
-if (isset($_POST['config']) && Admin::getInstance()->permissions('settings', CC_PERM_FULL)) {
+if (isset($_POST['config']) && Admin::getInstance()->permissions('settings', CC_PERM_EDIT)) {
     $config_old = $GLOBALS['config']->get('config');
     if ($_POST['config']['oid_mode']=='i') {
         $order = Order::getInstance();
