@@ -4002,7 +4002,8 @@ class Cubecart
             foreach ($GLOBALS['hooks']->load('class.cubecart.review') as $hook) {
                 include $hook;
             }
-            $record = array_map('htmlToPlainText', $_POST['review']);
+            // Only the fields the form offers are taken from the post
+            $record = array_map('htmlToPlainText', array_intersect_key($_POST['review'], array_flip(array('name', 'email', 'title', 'review', 'anon'))));
             $record['anon'] = (isset($record['anon'])) ? 1 : 0;
             if ($GLOBALS['user']->is()) {
                 $record['name']   = $GLOBALS['user']->get('first_name').' '.$GLOBALS['user']->get('last_name');
