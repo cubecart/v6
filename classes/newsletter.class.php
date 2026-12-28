@@ -547,8 +547,8 @@ class Newsletter
      */
     public function doubleOptIn($validation = false)
     {
-        // Verify the validation email
-        if (!empty($validation)) {
+        // Verify the validation email. The code is letters and numbers only.
+        if (!empty($validation) && is_string($validation) && ctype_alnum($validation) && strlen($validation) <= 50) {
             $validate = $GLOBALS['db']->select('CubeCart_newsletter_subscriber', array('subscriber_id', 'email'), array('validation' => $validation), false, 1, false, false);
             if ($validate) {
                 $this->_subscriberLog($validate[0]['email'], 'Double opt-in verified');
