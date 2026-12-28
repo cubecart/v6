@@ -56,7 +56,7 @@ class Ajax
             'doneToggle'           => array(array('settings'), CC_PERM_EDIT),
             'viewEmail'            => array(array('statistics'), CC_PERM_READ),
             'viewHookBackup'       => array(array('maintenance'), CC_PERM_READ),
-            'SMTPTest'             => array(array('settings'), CC_PERM_READ),
+            'SMTPTest'             => array(array('settings'), CC_PERM_EDIT),
             'previewOrderFormat'   => array(array('settings'), CC_PERM_READ),
             'subscriber_log'       => array(array('customers'), CC_PERM_READ),
         );
@@ -621,6 +621,27 @@ class Ajax
     }
 
     /**
+     * The password for an SMTP test: the one typed, or the saved one when the test is against the saved account
+     *
+     * @return string
+     */
+    private static function _smtpTestPassword()
+    {
+        $post = isset($GLOBALS['RAW']['POST']) && is_array($GLOBALS['RAW']['POST']) ? $GLOBALS['RAW']['POST'] : array();
+        if (isset($post['email_smtp_password']) && is_string($post['email_smtp_password']) && $post['email_smtp_password'] !== '') {
+            return $post['email_smtp_password'];
+        }
+        foreach (array('email_smtp_host', 'email_smtp_port', 'email_smtp_user') as $key) {
+            $typed = isset($post[$key]) && is_scalar($post[$key]) ? trim((string)$post[$key]) : '';
+            $saved = trim(html_entity_decode((string)$GLOBALS['config']->get('config', $key), ENT_QUOTES));
+            if ($typed === '' || strcasecmp($typed, $saved) !== 0) {
+                return '';
+            }
+        }
+        return (string)$GLOBALS['config']->get('config', 'email_smtp_password');
+    }
+
+    /**
      * Test SMTP
      *
      * @return data/false
@@ -669,8 +690,8 @@ class Ajax
                 if ($GLOBALS['RAW']['POST']['email_smtp']=='1') {
                     $test_mailer->SMTPAuth = true;
                     $test_mailer->Username= $GLOBALS['RAW']['POST']['email_smtp_user'];
-                    // Fall back to the stored password when the field is blank (it is no longer rendered into the form) (#4325).
-                    $test_mailer->Password = !empty($GLOBALS['RAW']['POST']['email_smtp_password']) ? $GLOBALS['RAW']['POST']['email_smtp_password'] : $GLOBALS['config']->get('config', 'email_smtp_password');
+                    // The saved password is only used with the saved server, port and username (#4325).
+                    $test_mailer->Password = self::_smtpTestPassword();
                 }
                 $test_mailer->AddAddress($GLOBALS['RAW']['POST']['email_address']);
                 $test_mailer->Subject = $email_test_subject;
