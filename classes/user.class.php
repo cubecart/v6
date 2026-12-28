@@ -964,6 +964,11 @@ class User
      */
     public function passwordReset($email, $verification, $password)
     {
+        // The token is 64 hex characters. Anything else is refused before it reaches the query.
+        if (!is_string($verification) || !preg_match('/^[a-f0-9]{64}$/D', $verification)) {
+            $GLOBALS['gui']->setError($GLOBALS['language']->account['error_password_recover']);
+            return false;
+        }
         if (filter_var($email, FILTER_VALIDATE_EMAIL) && !empty($verification) && !empty($password['password']) && !empty($password['passconf']) && ($password['password'] === $password['passconf'])) {
             
             if (strlen($password['password']) < self::PASSWORD_MIN_LENGTH) {
