@@ -982,56 +982,55 @@ if (isset($_GET['action'])) {
             httpredir(currentPage(array('print_hash', 'multi-action'), $add_array));
         }
     } elseif (isset($_GET['search'])) {
+        // Each filter is read on its own, and an order has to match every one that is set (#4777).
+        // $where holds the plain column filters. $where_and holds SQL for what that array cannot
+        // express: a range, or a second condition on a column that already has one.
+        $where = array();
+        $where_and = array();
+        $order_summary = $GLOBALS['config']->get('config', 'dbprefix').'CubeCart_order_summary';
 
-            // Search by date range
-        if (isset($_GET['search']['date']) && is_array($_GET['search']['date']) && (!empty($_GET['search']['date']['from']) || !empty($_GET['search']['date']['to']))) {
-            foreach ($_GET['search']['date'] as $key => $date) {
-                $dates[$key] = (!empty($date)) ? strtotime($date) : null;
+        // Date range, from the start of the first day to the end of the last
+        if (isset($_GET['search']['date']) && is_array($_GET['search']['date'])) {
+            $dates = array();
+            foreach (array('from', 'to') as $key) {
+                $dates[$key] = (!empty($_GET['search']['date'][$key]) && is_string($_GET['search']['date'][$key])) ? strtotime($_GET['search']['date'][$key]) : false;
             }
-            if ((!empty($dates['from']) && !empty($dates['to'])) && $dates['from'] == $dates['to']) {
-                $where[] = "order_date = '".$dates['from']."'";
+            if ($dates['from']) {
+                $where_and[] = $order_summary.'.order_date >= '.(int)$dates['from'];
+            }
+            if ($dates['to']) {
+                $where_and[] = $order_summary.'.order_date <= '.(int)(strtotime('+1 day', $dates['to']) - 1);
+            }
+        }
+        // Order ID
+        if (isset($_GET['search']['order_number']) && !empty($_GET['search']['order_number'])) {
+            if ($GLOBALS['config']->get('config', 'oid_mode')=='i') {
+                $incremental = true;
+                $where[$GLOBALS['config']->get('config', 'oid_col')] = '~'.trim($_GET['search']['order_number']);
             } else {
-                if (!empty($dates['from'])) {
-                    $where[] = "order_date >= '".$dates['from']."'";
+                $where['cart_order_id'] = '~'.trim($_GET['search']['order_number']);
+            }
+        }
+        // Order Status
+        if (isset($_GET['search']['status']) && is_numeric($_GET['search']['status'])) {
+            $where['status'] = (int)$_GET['search']['status'];
+        }
+        // Customer ID
+        if (isset($_GET['search']['search_customer_id']) && is_numeric($_GET['search']['search_customer_id'])) {
+            $where['customer_id'] = (int)$_GET['search']['search_customer_id'];
+        }
+        // Product ID — restrict to orders containing the given product
+        if (isset($_GET['search']['product_id']) && is_numeric($_GET['search']['product_id']) && (int)$_GET['search']['product_id'] > 0) {
+            $product_id = (int)$_GET['search']['product_id'];
+            $GLOBALS['smarty']->assign('SEARCH_PRODUCT_ID', $product_id);
+            $inv_matches = $GLOBALS['db']->select('CubeCart_order_inventory', array('cart_order_id'), array('product_id' => $product_id));
+            $quoted_ids = array();
+            if ($inv_matches) {
+                foreach (array_unique(array_column($inv_matches, 'cart_order_id')) as $oid) {
+                    $quoted_ids[] = $GLOBALS['db']->sqlSafe($oid, true);
                 }
-                if (!empty($dates['to'])) {
-                    $where[] = "order_date <= '".$dates['to']."'";
-                }
             }
-            if (isset($where) && is_array($where)) {
-                $where = implode(' AND ', $where);
-            }
-        } else {
-            // Order ID
-            if (isset($_GET['search']['order_number']) && !empty($_GET['search']['order_number'])) {
-                if ($GLOBALS['config']->get('config', 'oid_mode')=='i') {
-                    $incremental = true;
-                    $where[$GLOBALS['config']->get('config', 'oid_col')] = '~'.trim($_GET['search']['order_number']);
-                } else {
-                    $where['cart_order_id'] = '~'.trim($_GET['search']['order_number']);
-                }
-            }
-            // Order Status
-            if (isset($_GET['search']['status']) && is_numeric($_GET['search']['status'])) {
-                $where['status'] = (int)$_GET['search']['status'];
-            }
-            // Customer ID
-            if (isset($_GET['search']['search_customer_id']) && is_numeric($_GET['search']['search_customer_id'])) {
-                $where['customer_id'] = (int)$_GET['search']['search_customer_id'];
-            }
-            // Product ID — restrict to orders containing the given product
-            if (isset($_GET['search']['product_id']) && is_numeric($_GET['search']['product_id']) && (int)$_GET['search']['product_id'] > 0) {
-                $product_id = (int)$_GET['search']['product_id'];
-                $GLOBALS['smarty']->assign('SEARCH_PRODUCT_ID', $product_id);
-                $inv_matches = $GLOBALS['db']->select('CubeCart_order_inventory', array('cart_order_id'), array('product_id' => $product_id));
-                $quoted_ids = array();
-                if ($inv_matches) {
-                    foreach (array_unique(array_column($inv_matches, 'cart_order_id')) as $oid) {
-                        $quoted_ids[] = $GLOBALS['db']->sqlSafe($oid, true);
-                    }
-                }
-                $where['cart_order_id'] = !empty($quoted_ids) ? $quoted_ids : array("'__none__'");
-            }
+            $where_and[] = $order_summary.'.cart_order_id IN ('.(!empty($quoted_ids) ? implode(',', $quoted_ids) : "'__none__'").')';
         }
     } else {
         if(isset($_GET['i']) && preg_match('/^\d+(?:,\d+)*$/', $_GET['i'])) {
@@ -1104,11 +1103,27 @@ if (isset($_GET['action'])) {
     $order_by  = '`'.$key[0].'` '.$_GET['sort'][$key[0]];
     $table_join = sprintf('`%1$sCubeCart_order_summary` LEFT JOIN `%1$sCubeCart_customer` ON %1$sCubeCart_order_summary.customer_id = %1$sCubeCart_customer.customer_id', $GLOBALS['config']->get('config', 'dbprefix'));
     $cols = sprintf('%1$sCubeCart_order_summary.*, %1$sCubeCart_customer.type, CONCAT(%1$sCubeCart_order_summary.last_name, %1$sCubeCart_order_summary.first_name) AS `customer`, %1$sCubeCart_order_summary.status', $GLOBALS['config']->get('config', 'dbprefix'));
-    $orders  = $GLOBALS['db']->select($table_join, $cols, $where, $order_by, $per_page, $page);
+    // The search's SQL conditions are added to its column filters (#4777)
+    $search_where = function ($filters) use (&$where_and) {
+        if (empty($where_and) || !is_array($where_and)) {
+            return $filters;
+        }
+        $conditions = $where_and;
+        if (is_array($filters) && !empty($filters)) {
+            $sql = $GLOBALS['db']->where('CubeCart_order_summary', $filters);
+            if ($sql) {
+                array_unshift($conditions, preg_replace('/^WHERE /', '', $sql));
+            }
+        } elseif (is_string($filters) && trim($filters) !== '') {
+            array_unshift($conditions, '('.$filters.')');
+        }
+        return implode(' AND ', $conditions);
+    };
+    $orders  = $GLOBALS['db']->select($table_join, $cols, $search_where($where), $order_by, $per_page, $page);
     if(!$orders && isset($incremental) && $incremental==true) {
         unset($where[$GLOBALS['config']->get('config', 'oid_col')]);
         $where['cart_order_id'] = '~'.trim($_GET['search']['order_number']);
-        $orders  = $GLOBALS['db']->select($table_join, $cols, $where, $order_by, $per_page, $page);
+        $orders  = $GLOBALS['db']->select($table_join, $cols, $search_where($where), $order_by, $per_page, $page);
     }
 
     if ($orders) {
