@@ -21,7 +21,6 @@ class ApiResponse
      */
     public static function success($data = null, $meta = array(), $httpStatus = 200)
     {
-        http_response_code($httpStatus);
         $response = array('success' => true);
         if ($data !== null) {
             $response['data'] = $data;
@@ -29,8 +28,7 @@ class ApiResponse
         if (!empty($meta)) {
             $response['meta'] = $meta;
         }
-        echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        exit;
+        self::_send($response, $httpStatus);
     }
 
     /**
@@ -53,7 +51,6 @@ class ApiResponse
      */
     public static function error($message, $code = 'ERROR', $httpStatus = 400)
     {
-        http_response_code($httpStatus);
         $response = array(
             'success' => false,
             'error'   => array(
@@ -62,7 +59,40 @@ class ApiResponse
                 'status'  => $httpStatus,
             ),
         );
-        echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        self::_send($response, $httpStatus);
+    }
+
+    /**
+     * Encode and send a response, then stop
+     *
+     * json_encode() returns false for data it cannot encode, such as a binary
+     * column or a string that is not valid UTF-8. Echoing that sent an empty
+     * body with a 200 status, so it is reported as an error instead (#4773).
+     */
+    private static function _send(array $response, $httpStatus)
+    {
+        $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+        $json  = json_encode($response, $flags);
+        if ($json === false) {
+            // Straight to the store's error log: the API replaces the usual error handler
+            $reason = 'API response could not be encoded: '.json_last_error_msg();
+            if (isset($GLOBALS['debug']) && is_object($GLOBALS['debug'])) {
+                $GLOBALS['debug']->errorLogger(E_USER_ERROR, $reason, __FILE__, __LINE__);
+            } else {
+                error_log($reason);
+            }
+            $httpStatus = 500;
+            $json = json_encode(array(
+                'success' => false,
+                'error'   => array(
+                    'code'    => 'ENCODE_ERROR',
+                    'message' => 'The response could not be encoded',
+                    'status'  => $httpStatus,
+                ),
+            ), $flags);
+        }
+        http_response_code($httpStatus);
+        echo $json;
         exit;
     }
 

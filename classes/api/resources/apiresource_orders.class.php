@@ -299,6 +299,10 @@ class ApiResource_Orders extends ApiResource
      */
     private function _formatOrder($order, $full = false)
     {
+        // Internal columns: the compressed basket and the encrypted card data are binary,
+        // which json_encode() cannot encode, and none of the three is of use to a client (#4773)
+        unset($order['basket'], $order['pay_key'], $order['offline_capture']);
+
         $intFields = array('id', 'customer_id', 'status');
         foreach ($intFields as $f) {
             if (isset($order[$f])) {
