@@ -12,7 +12,7 @@
 <form action="{$VAL_SELF}" method="post" enctype="multipart/form-data">
   <div id="exchange" class="tab_content">
 	<h3>{$LANG.settings.title_currency}</h3>
-	<table>
+	<table class="cc-rows">
 	  <thead>
 	  <tr>
 		<td style="text-align:center">{$LANG.common.default}</td>
@@ -33,19 +33,19 @@
 	  <tbody>
 	  {foreach from=$CURRENCIES item=currency}
 	  <tr>
-		<td style="text-align:center"><input type="radio" name="default_currency" value="{$currency.code}" class="check-default-currency" rel="{$currency.code}"{if $currency.code == $DEFAULT_CURRENCY} checked="checked"{/if}></td>
-		<td style="text-align:center"><input type="hidden" name="currency[{$currency.code}][active]" id="{$currency.code}" class="toggle" value="{$currency.active}"></td>
-		<td><strong>{$currency.code}</strong></td>
-		<td><span class="editable" name="currency[{$currency.code}][name]">{$currency.name}</span></td>
-		<td style="text-align:center"><span class="editable" style="width:40px;text-align:center" name="currency[{$currency.code}][symbol_left]">{$currency.symbol_left}</span></td>
-		<td style="text-align:right"><span class="editable number-right" name="currency[{$currency.code}][value]">{$currency.value}</span></td>
-		<td style="text-align:right"><span class="editable number-right" name="currency[{$currency.code}][adjustment]">{$currency.adjustment}</span></td>
-		<td style="text-align:center"><span class="editable" style="width:40px;text-align:center" name="currency[{$currency.code}][symbol_right]">{$currency.symbol_right}</span></td>
-		<td style="text-align:center"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][decimal_places]">{$currency.decimal_places}</span></td>
-		<td style="text-align:center"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][symbol_decimal]">{$currency.symbol_decimal}</span></td>
-		<td style="text-align:center"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][symbol_thousand]">{$currency.symbol_thousand}</span></td>
-		<td style="text-align:center">{if $currency.updated}{$currency.updated}{else}{$LANG.common.unknown}{/if}</td>
-		<td style="text-align:center">{if $currency.code != $DEFAULT_CURRENCY}<a href="{$VAL_SELF}&delete={$currency.code}&token={$SESSION_TOKEN}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>{/if}</td>
+		<td style="text-align:center" class="r-toggle r-label"><input type="radio" name="default_currency" value="{$currency.code}" class="check-default-currency" rel="{$currency.code}"{if $currency.code == $DEFAULT_CURRENCY} checked="checked"{/if}></td>
+		<td style="text-align:center" class="r-toggle r-label"><input type="hidden" name="currency[{$currency.code}][active]" id="{$currency.code}" class="toggle" value="{$currency.active}"></td>
+		<td class="r-title"><strong>{$currency.code}</strong></td>
+		<td class="r-meta"><span class="editable" name="currency[{$currency.code}][name]">{$currency.name}</span></td>
+		<td style="text-align:center" class="r-field r-third r-later r-label"><span class="editable" style="width:40px;text-align:center" name="currency[{$currency.code}][symbol_left]">{$currency.symbol_left}</span></td>
+		<td style="text-align:right" class="r-field r-label"><span class="editable number-right" name="currency[{$currency.code}][value]">{$currency.value}</span></td>
+		<td style="text-align:right" class="r-field r-label"><span class="editable number-right" name="currency[{$currency.code}][adjustment]">{$currency.adjustment}</span></td>
+		<td style="text-align:center" class="r-field r-third r-later r-label"><span class="editable" style="width:40px;text-align:center" name="currency[{$currency.code}][symbol_right]">{$currency.symbol_right}</span></td>
+		<td style="text-align:center" class="r-field r-third r-later r-label"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][decimal_places]">{$currency.decimal_places}</span></td>
+		<td style="text-align:center" class="r-field r-third r-later r-label"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][symbol_decimal]">{$currency.symbol_decimal}</span></td>
+		<td style="text-align:center" class="r-field r-third r-later r-label"><span class="editable" style="width:30px;text-align:center" name="currency[{$currency.code}][symbol_thousand]">{$currency.symbol_thousand}</span></td>
+		<td style="text-align:center" class="r-meta r-label">{if $currency.updated}{$currency.updated}{else}{$LANG.common.unknown}{/if}</td>
+		<td style="text-align:center" class="r-actions">{if $currency.code != $DEFAULT_CURRENCY}<a href="{$VAL_SELF}&delete={$currency.code}&token={$SESSION_TOKEN}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>{/if}</td>
 	  </tr>
 	  {/foreach}
 	  </tbody>

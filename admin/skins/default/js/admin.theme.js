@@ -194,3 +194,21 @@
         }
     });
 })();
+
+/* A screen between a phone's and a desktop's (a tablet held upright, #4765). A list that reads
+   as rows on a phone stays a table on such a screen where it fits (styles/responsive.css), and
+   the stylesheet has to know which screen it is on before anything is drawn. So it is said
+   here, in the head: <html> carries "cc-tablet" while the screen is that wide. */
+(function () {
+    var between = window.matchMedia ? window.matchMedia('(min-width: 701px) and (max-width: 900px)') : null;
+    if (!between) return;
+    var mark = function () {
+        document.documentElement.classList.toggle('cc-tablet', between.matches);
+    };
+    mark();
+    if (between.addEventListener) {
+        between.addEventListener('change', mark);
+    } else if (between.addListener) {
+        between.addListener(mark);
+    }
+})();

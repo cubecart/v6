@@ -23,7 +23,7 @@
       </fieldset>
   </form>
   {if $EMAIL_LOG}
-  <table>
+  <table class="cc-rows">
 	<thead>
 	  <tr>
 	  	<td>{$LANG.common.sent}</td>
@@ -42,30 +42,30 @@
 	<tbody>
 	{foreach from=$EMAIL_LOG item=log}
 	  <tr>
-	  	<td style="text-align:center">{if $log.result==1}<i class="fa fa-check" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times" title="{$LANG.common.no}"></i>{/if}</td>
-		<td>{$log.subject}</td>
-		<td>{foreach from=$log.to_email item=to}
+	  	<td style="text-align:center" class="r-meta r-label">{if $log.result==1}<i class="fa fa-check" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times" title="{$LANG.common.no}"></i>{/if}</td>
+		<td class="r-title">{$log.subject}</td>
+		<td class="r-meta r-line r-label">{foreach from=$log.to_email item=to}
 			<a href="?_g=customers&q={$to.email}" title="{$LANG.search.title_search_customers}">{$to.name}</a><br>
 		{/foreach}</td>
-		<td>
+		<td class="r-meta r-line r-label">
 			<a href="?_g=customers&q={$log.from_email}" title="{$LANG.search.title_search_customers}">{$log.from}</a><br>
 		</td>
-		<td>
+		<td class="r-actions">
 			{if !empty($log.content_html)}
 			<a href="#" data-title="{$log.subject} ({$LANG.common.html})" onclick="{literal}$.colorbox({title:this.getAttribute('data-title'),width:'90%', height:'90%', html:'<iframe width=\'100%\' height=\'95%\' frameBorder=\'0\' src=\'?_g=xml&amp;function=viewEmail&amp;id={/literal}{$log.id}{literal}&amp;mode=content_html\'></iframe>'}){/literal}">{$LANG.common.html}</a>
 			{/if}
 		</td>
-		<td>
+		<td class="r-actions">
 			{if !empty($log.content_text)}
 			<a href="#" data-title="{$log.subject} ({$LANG.common.plain_text})" onclick="{literal}$.colorbox({title:this.getAttribute('data-title'),width:'90%', height:'90%', html:'<iframe width=\'100%\' height=\'95%\' frameBorder=\'0\' src=\'?_g=xml&amp;function=viewEmail&amp;id={/literal}{$log.id}{literal}&amp;mode=content_text\'></iframe>'}){/literal}">{$LANG.common.plain_text}</a>
 			{/if}
 		</td>
-		<td style="text-align:center" title="{if !empty($log.seen_at)}{$LANG.common.opened}: {$log.seen_at} &middot; {$log.seen_count}{/if}">
+		<td style="text-align:center" title="{if !empty($log.seen_at)}{$LANG.common.opened}: {$log.seen_at} &middot; {$log.seen_count}{/if}" class="r-meta r-label">
 			{if !empty($log.seen_at)}<i class="fa fa-eye" style="color:#2c8a40"></i>{if $log.seen_count > 1} <small>&times;{$log.seen_count}</small>{/if}{else}<i class="fa fa-eye-slash" style="color:#999"></i>{/if}
 		</td>
-		<td style="text-align:center">{$log.email_method_label|default:'—'}</td>
-		<td>{$log.date}</td>
-		<td style="text-align:center">
+		<td style="text-align:center" class="r-meta">{$log.email_method_label|default:'—'}</td>
+		<td class="r-meta">{$log.date}</td>
+		<td style="text-align:center" class="r-meta r-line r-label">
 			{if !empty($log.attachment)}
 			{foreach from=$log.attachment item=file}
 			<a href="?_g=filemanager&download_file={$file.download_file}">{$file.name}</a><br>
@@ -74,12 +74,12 @@
 			&mdash;
 			{/if}
 		</td>
-		<td style="text-align:center">{if $log.email_content_id>0}<a href="?_g=documents&amp;node=email&amp;type=content&amp;action=edit&amp;content_id={$log.email_content_id}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>{/if}</td>
-		<td style="text-align:center"><a href="?_g=statistics&node=emaillog&resend={$log.id}&token={$SESSION_TOKEN}"><i class="fa fa-paper-plane" title="{$LANG.common.resend}" aria-hidden="true"></i></a></td>
+		<td style="text-align:center" class="r-actions">{if $log.email_content_id>0}<a href="?_g=documents&amp;node=email&amp;type=content&amp;action=edit&amp;content_id={$log.email_content_id}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>{/if}</td>
+		<td style="text-align:center" class="r-actions"><a href="?_g=statistics&node=emaillog&resend={$log.id}&token={$SESSION_TOKEN}"><i class="fa fa-paper-plane" title="{$LANG.common.resend}" aria-hidden="true"></i></a></td>
 	  </tr>
 		{if !empty($log.fail_reason)}
 		<tr>
-			<td>&nbsp;</td>
+			<td class="r-hide">&nbsp;</td>
 			<td class="row_error" colspan="11">{$log.fail_reason}</td>
 		</tr>
 		{/if}

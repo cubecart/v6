@@ -168,7 +168,7 @@
          <span class="stat-chart-title">{$LANG.statistics.last_7_days}</span>
       </div>
       <div class="stat-chart-body">
-         <table width="100%" class="stat-table funnel-table">
+         <table width="100%" class="stat-table funnel-table cc-rows">
             <thead>
                <tr>
                   <td>{$LANG.statistics.funnel_stage}</td>
@@ -181,11 +181,11 @@
             <tbody>
                {foreach from=$FUNNEL_STAGES item=stage}
                <tr>
-                  <td><strong>{$stage.name}</strong></td>
-                  <td class="text-right" nowrap="nowrap">{$stage.count|number_format}</td>
-                  <td class="text-right" nowrap="nowrap">{$stage.pct_total}%</td>
-                  <td class="text-right" nowrap="nowrap">{if $stage.pct_prev !== null}{$stage.pct_prev}%{else}&mdash;{/if}</td>
-                  <td><div class="funnel-bar" style="width: {$stage.pct_total}%"></div></td>
+                  <td class="r-title"><strong>{$stage.name}</strong></td>
+                  <td class="text-right r-side" nowrap="nowrap">{$stage.count|number_format}</td>
+                  <td class="text-right r-meta r-label" nowrap="nowrap">{$stage.pct_total}%</td>
+                  <td class="text-right r-meta r-label" nowrap="nowrap">{if $stage.pct_prev !== null}{$stage.pct_prev}%{else}&mdash;{/if}</td>
+                  <td class="r-text"><div class="funnel-bar" style="width: {$stage.pct_total}%"></div></td>
                </tr>
                {/foreach}
             </tbody>
@@ -201,7 +201,7 @@
       </div>
       {if $ABANDONED_CARTS}
       <div class="stat-chart-body">
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td>{$LANG.statistics.abandoned_customer}</td>
@@ -215,7 +215,7 @@
             <tbody>
                {foreach from=$ABANDONED_CARTS item=ab}
                <tr>
-                  <td>
+                  <td class="r-title">
                      {if $ab.customer_id > 0}
                      <a href="?_g=customers&node=index&action=edit&customer_id={$ab.customer_id}">{$ab.name}</a>
                      {if $ab.email} <small>&lt;{$ab.email}&gt;</small>{/if}
@@ -223,11 +223,11 @@
                      {$ab.name}
                      {/if}
                   </td>
-                  <td class="text-center">{$ab.item_count}</td>
-                  <td class="text-right" nowrap="nowrap"><strong>{$ab.cart_value}</strong></td>
-                  <td class="text-center" nowrap="nowrap">{$ab.last_idle}</td>
-                  <td nowrap="nowrap"><a href="http://whois.domaintools.com/{$ab.ip_address}" target="_blank" rel="noopener">{$ab.ip_address}</a></td>
-                  <td class="text-center">{if $ab.email}<a href="mailto:{$ab.email}" title="{$LANG.statistics.email_customer}"><i class="fa fa-envelope"></i></a>{/if}</td>
+                  <td class="text-center r-meta r-label">{$ab.item_count}</td>
+                  <td class="text-right r-side" nowrap="nowrap"><strong>{$ab.cart_value}</strong></td>
+                  <td class="text-center r-meta r-label" nowrap="nowrap">{$ab.last_idle}</td>
+                  <td nowrap="nowrap" class="r-meta"><a href="http://whois.domaintools.com/{$ab.ip_address}" target="_blank" rel="noopener">{$ab.ip_address}</a></td>
+                  <td class="text-center r-actions">{if $ab.email}<a href="mailto:{$ab.email}" title="{$LANG.statistics.email_customer}"><i class="fa fa-envelope"></i></a>{/if}</td>
                </tr>
                {/foreach}
             </tbody>
@@ -258,7 +258,7 @@
          <div id="chart11-title" class="chart-meta">{$GRAPH_DATA.11.title}</div>
          <div id="chart11-hAxis" class="chart-meta">{$GRAPH_DATA.11.hAxis}</div>
          <div id="chart11-vAxis" class="chart-meta">{$GRAPH_DATA.11.vAxis}</div>
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -271,11 +271,11 @@
             <tbody>
                {foreach from=$COUNTRY_ROWS item=row}
                <tr>
-                  <td class="text-center">{$row.rank}</td>
-                  <td>{if $row.flag}<span class="country-flag">{$row.flag}</span> {/if}{$row.name}</td>
-                  <td class="text-center">{$row.orders}</td>
-                  <td class="text-right" nowrap="nowrap">{$row.revenue}</td>
-                  <td class="text-center">{$row.percent}%</td>
+                  <td class="text-center r-check">{$row.rank}</td>
+                  <td class="r-title">{if $row.flag}<span class="country-flag">{$row.flag}</span> {/if}{$row.name}</td>
+                  <td class="text-center r-meta r-label">{$row.orders}</td>
+                  <td class="text-right r-side" nowrap="nowrap">{$row.revenue}</td>
+                  <td class="text-center r-meta r-label">{$row.percent}%</td>
                </tr>
                {/foreach}
             </tbody>
@@ -319,7 +319,7 @@
          <div id="chart5-hAxis" class="chart-meta">{$GRAPH_DATA.5.hAxis}</div>
          <div id="chart5-vAxis" class="chart-meta">{$GRAPH_DATA.5.vAxis}</div>
          <div class="pagination">{$PAGINATION_SALES}</div>
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -335,14 +335,14 @@
             <tbody>
                {foreach from=$PRODUCT_SALES item=sale}
                <tr>
-                  <td class="text-center">{$sale.key}</td>
-                  <td><a href="?_g=statistics&amp;node=product&amp;product_id={$sale.product_id}">{$sale.name}</a></td>
-                  <td class="text-center">{$sale.quan}</td>
-                  <td class="text-right" nowrap="nowrap">{$sale.revenue_formatted}</td>
-                  <td class="text-center">{$sale.percent}</td>
-                  <td class="text-center{if $sale.stock_low} stock-low{/if}">{$sale.stock_display}</td>
-                  {if $PS_HAS_TREND}<td class="text-center" nowrap="nowrap">{if $sale.trend}<span class="stat-trend stat-trend--{$sale.trend.dir}"><i class="fa fa-caret-{$sale.trend.dir}"></i> {$sale.trend.label}</span>{else}&mdash;{/if}</td>{/if}
-                  <td class="text-center"><a href="?_g=statistics&amp;node=product&amp;product_id={$sale.product_id}" title="{$LANG.statistics.title_popular}"><i class="fa fa-bar-chart"></i></a></td>
+                  <td class="text-center r-check">{$sale.key}</td>
+                  <td class="r-title"><a href="?_g=statistics&amp;node=product&amp;product_id={$sale.product_id}">{$sale.name}</a></td>
+                  <td class="text-center r-meta r-label">{$sale.quan}</td>
+                  <td class="text-right r-side" nowrap="nowrap">{$sale.revenue_formatted}</td>
+                  <td class="text-center r-meta r-label">{$sale.percent}</td>
+                  <td class="text-center{if $sale.stock_low} stock-low{/if} r-meta r-label">{$sale.stock_display}</td>
+                  {if $PS_HAS_TREND}<td class="text-center r-meta r-label" nowrap="nowrap">{if $sale.trend}<span class="stat-trend stat-trend--{$sale.trend.dir}"><i class="fa fa-caret-{$sale.trend.dir}"></i> {$sale.trend.label}</span>{else}&mdash;{/if}</td>{/if}
+                  <td class="text-center r-hide"><a href="?_g=statistics&amp;node=product&amp;product_id={$sale.product_id}" title="{$LANG.statistics.title_popular}"><i class="fa fa-bar-chart"></i></a></td>
                </tr>
                {/foreach}
             </tbody>
@@ -375,7 +375,7 @@
          <div id="chart6-hAxis" class="chart-meta">{$GRAPH_DATA.6.hAxis}</div>
          <div id="chart6-vAxis" class="chart-meta">{$GRAPH_DATA.6.vAxis}</div>
          <div class="pagination">{$PAGINATION_VIEWS}</div>
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -389,12 +389,12 @@
             <tbody>
                {foreach from=$PRODUCT_VIEWS item=view}
                <tr>
-                  <td class="text-center">{$view.key}</td>
-                  <td><a href="?_g=statistics&amp;node=product&amp;product_id={$view.product_id}">{$view.name}</a></td>
-                  <td class="text-center">{$view.popularity}</td>
-                  <td class="text-center">{$view.percent}</td>
-                  <td class="text-center{if $view.stock_low} stock-low{/if}">{$view.stock_display}</td>
-                  <td class="text-center"><a href="?_g=statistics&amp;node=product&amp;product_id={$view.product_id}" title="{$LANG.statistics.title_viewed}"><i class="fa fa-bar-chart"></i></a></td>
+                  <td class="text-center r-check">{$view.key}</td>
+                  <td class="r-title"><a href="?_g=statistics&amp;node=product&amp;product_id={$view.product_id}">{$view.name}</a></td>
+                  <td class="text-center r-side">{$view.popularity}</td>
+                  <td class="text-center r-meta r-label">{$view.percent}</td>
+                  <td class="text-center{if $view.stock_low} stock-low{/if} r-meta r-label">{$view.stock_display}</td>
+                  <td class="text-center r-hide"><a href="?_g=statistics&amp;node=product&amp;product_id={$view.product_id}" title="{$LANG.statistics.title_viewed}"><i class="fa fa-bar-chart"></i></a></td>
                </tr>
                {/foreach}
             </tbody>
@@ -428,7 +428,7 @@
          <div id="chart7-hAxis" class="chart-meta">{$GRAPH_DATA.7.hAxis}</div>
          <div id="chart7-vAxis" class="chart-meta">{$GRAPH_DATA.7.vAxis}</div>
          <div class="pagination">{$PAGINATION_SEARCH}</div>
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -441,11 +441,11 @@
             <tbody>
                {foreach from=$SEARCH_TERMS item=term}
                <tr>
-                  <td class="text-center">{$term.key}</td>
-                  <td><a href="{$term.search_url}" target="_blank" rel="noopener">{$term.searchstr}</a></td>
-                  <td class="text-center">{$term.hits}</td>
-                  <td class="text-center">{$term.percent}</td>
-                  <td class="text-center"><a href="{$term.search_url}" target="_blank" rel="noopener" title="{$LANG.statistics.view_results}"><i class="fa fa-external-link"></i></a></td>
+                  <td class="text-center r-check">{$term.key}</td>
+                  <td class="r-title"><a href="{$term.search_url}" target="_blank" rel="noopener">{$term.searchstr}</a></td>
+                  <td class="text-center r-side">{$term.hits}</td>
+                  <td class="text-center r-meta r-label">{$term.percent}</td>
+                  <td class="text-center r-hide"><a href="{$term.search_url}" target="_blank" rel="noopener" title="{$LANG.statistics.view_results}"><i class="fa fa-external-link"></i></a></td>
                </tr>
                {/foreach}
             </tbody>
@@ -486,7 +486,7 @@
          <div id="chart8-hAxis" class="chart-meta">{$GRAPH_DATA.8.hAxis}</div>
          <div id="chart8-vAxis" class="chart-meta">{$GRAPH_DATA.8.vAxis}</div>
          <div class="pagination">{$PAGINATION_BEST}</div>
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -500,12 +500,12 @@
             <tbody>
                {foreach from=$BEST_CUSTOMERS item=customer}
                <tr>
-                  <td class="text-center">{$customer.key}</td>
-                  <td><a href="?_g=customers&node=index&action=edit&customer_id={$customer.customer_id}" class="capitalize">{$customer.last_name}, {$customer.first_name}</a></td>
-                  <td class="text-center">{$customer.order_count}</td>
-                  <td class="text-right" nowrap="nowrap">{$customer.expenditure}</td>
-                  <td class="text-center">{$customer.percent}</td>
-                  <td class="text-center"><a href="?_g=customers&node=index&action=edit&customer_id={$customer.customer_id}" title="{$LANG.common.edit}"><i class="fa fa-user"></i></a></td>
+                  <td class="text-center r-check">{$customer.key}</td>
+                  <td class="r-title"><a href="?_g=customers&node=index&action=edit&customer_id={$customer.customer_id}" class="capitalize">{$customer.last_name}, {$customer.first_name}</a></td>
+                  <td class="text-center r-meta r-label">{$customer.order_count}</td>
+                  <td class="text-right r-side" nowrap="nowrap">{$customer.expenditure}</td>
+                  <td class="text-center r-meta r-label">{$customer.percent}</td>
+                  <td class="text-center r-hide"><a href="?_g=customers&node=index&action=edit&customer_id={$customer.customer_id}" title="{$LANG.common.edit}"><i class="fa fa-user"></i></a></td>
                </tr>
                {/foreach}
             </tbody>
@@ -538,7 +538,7 @@
          {/if}
       </div>
       <div class="stat-chart-body">
-         <table width="100%" class="stat-table">
+         <table width="100%" class="stat-table cc-rows">
             <thead>
                <tr>
                   <td></td>
@@ -554,10 +554,10 @@
             <tbody>
                {foreach from=$USERS_ONLINE item=user}
                <tr{if $user.is_checkout} class="row-at-checkout"{/if}>
-                  <td class="text-center" nowrap="nowrap">
+                  <td class="text-center r-meta" nowrap="nowrap">
                      {if $user.is_bot}<span class="stat-badge stat-badge--bot">{$user.bot_name}</span>{else}<img src="{$SKIN_VARS.admin_folder}/skins/{$SKIN_VARS.skin_folder}/images/{$user.is_admin}.png" alt="">{/if}
                   </td>
-                  <td>
+                  <td class="r-title">
                      <strong>
                      {if !empty($user.customer_id)}
                      <a href="{$CONFIG.adminFile}?_g=customers&action=edit&customer_id={$user.customer_id}">{$user.name}</a>
@@ -566,15 +566,15 @@
                      {/if}
                      </strong>
                   </td>
-                  <td>
+                  <td class="r-meta r-line">
                      {$user.location_label}
                      {if !empty($user.location) && strpos($user.location, "404") === false} <a href="{$STORE_URL}/{$user.location}" target="_blank" rel="noopener" title="{$LANG.common.open_page}"><i class="fa fa-external-link"></i></a>{/if}
                   </td>
-                  <td class="text-right" nowrap="nowrap">{if $user.cart_value}<strong>{$user.cart_value}</strong>{else}&mdash;{/if}</td>
-                  <td class="text-center" nowrap="nowrap">{$user.active_for}</td>
-                  <td class="text-center" nowrap="nowrap">{$user.last_relative}</td>
-                  <td class="text-center">{if $user.country}{$user.country}{else}&mdash;{/if}</td>
-                  <td nowrap="nowrap">{if !empty($user.ip_address)}<a href="http://whois.domaintools.com/{$user.ip_address}" target="_blank" rel="noopener">{$user.ip_address}</a>{/if}</td>
+                  <td class="text-right r-side" nowrap="nowrap">{if $user.cart_value}<strong>{$user.cart_value}</strong>{else}&mdash;{/if}</td>
+                  <td class="text-center r-meta r-label" nowrap="nowrap">{$user.active_for}</td>
+                  <td class="text-center r-meta r-label" nowrap="nowrap">{$user.last_relative}</td>
+                  <td class="text-center r-meta">{if $user.country}{$user.country}{else}&mdash;{/if}</td>
+                  <td nowrap="nowrap" class="r-meta">{if !empty($user.ip_address)}<a href="http://whois.domaintools.com/{$user.ip_address}" target="_blank" rel="noopener">{$user.ip_address}</a>{/if}</td>
                </tr>
                {foreachelse}
                <tr><td colspan="8" class="text-center">{$LANG.form.none}</td></tr>

@@ -149,7 +149,7 @@
   {else}
   <div id="admins" class="tab_content list">
 	<h3>{$LANG.admins.title_administrators}</h3>
-	<table>
+	<table class="cc-rows">
 		<thead>
 			<tr>
 				<th>{$LANG.common.status}</th>
@@ -164,13 +164,13 @@
 		<tbody>
 		{foreach from=$ADMINS item=admin}
 			<tr>
-				<td style="text-align:center"><input type="hidden" name="status[{$admin.admin_id}]" id="status_{$admin.admin_id}" value="{$admin.status}" class="toggle"></td>
-				<td><a href="{$admin.link_edit}">{$admin.name}</a>{if $admin.super_user} <i class="fa fa-star" title="{$LANG.admins.super_user}" style="color:#f0ad4e"></i>{/if}</td>
-				<td>{$admin.username}</td>
-				<td><a href="mailto:{$admin.email}">{$admin.email}</a></td>
-				<td style="text-align:center">{$admin.logins}</td>
-				<td>{$admin.last_login}</td>
-				<td>
+				<td style="text-align:center" class="r-toggle"><input type="hidden" name="status[{$admin.admin_id}]" id="status_{$admin.admin_id}" value="{$admin.status}" class="toggle"></td>
+				<td class="r-title"><a href="{$admin.link_edit}">{$admin.name}</a>{if $admin.super_user} <i class="fa fa-star" title="{$LANG.admins.super_user}" style="color:#f0ad4e"></i>{/if}</td>
+				<td class="r-meta">{$admin.username}</td>
+				<td class="r-meta"><a href="mailto:{$admin.email}">{$admin.email}</a></td>
+				<td style="text-align:center" class="r-meta r-label">{$admin.logins}</td>
+				<td class="r-meta r-label">{$admin.last_login}</td>
+				<td class="r-actions">
 					<span class="actions">
 						<a href="{$admin.link_edit}" class="edit" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
 						{if $admin.link_delete}<a href="{$admin.link_delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>{/if}

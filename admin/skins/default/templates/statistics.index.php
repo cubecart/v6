@@ -38,6 +38,9 @@ document.addEventListener('cc:theme', function() {
 window.drawChart = function(id, chart_data) {
     var container = document.getElementById('chart' + id);
     if (container == null) return false;
+    // A resize can ask for a chart before the chart library has arrived (a phone resizes each time
+    // its address bar hides, #4765). The draw that is waiting for the library will do it.
+    if (!(window.google && google.visualization && google.visualization.arrayToDataTable)) return false;
     window.chartsDrawn[id] = chart_data;
     // gstatic loader's setOnLoadCallback can fire before admin.js shows the
     // active tab (it removes display:none on doc-ready). If we draw while the
@@ -112,6 +115,12 @@ window.drawChart = function(id, chart_data) {
     var custom = (window.chart_options && window.chart_options[id]) || {};
     if (custom.colors) options.colors = custom.colors;
     if (custom.legend === 'none') options.legend = 'none';
+    // Beside a narrow chart a legend has no room for its words (#4765): it goes underneath
+    if (options.legend !== 'none' && container.clientWidth < 480) {
+        options.legend.position = 'bottom';
+        options.chartArea.left = 58;
+        options.chartArea.right = 12;
+    }
     if (custom.yFormat) options.vAxis.format = custom.yFormat;
     var chart = new google.visualization.ColumnChart(container);
     chart.draw(data, options);

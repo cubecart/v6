@@ -6,12 +6,21 @@
  * exception is under "Every width": a table too wide for its column scrolls in a box
  * of its own, where it used to push the whole page sideways.
  *
- *   compact  up to 900px  the sidebar becomes a slide-in menu and tabs become one strip
- *   phone    up to 700px  form rows stack and lists read as rows
+ *   compact  up to 900px  the sidebar becomes a slide-in menu and tabs become one strip;
+ *                         a list too wide for its column reads as rows
+ *   phone    up to 700px  form rows stack and every list reads as rows
  *   touch    any width    controls are large enough for a finger
  *
  * An extension's settings page is built from the same markup as core's
  * (fieldset > div > label + span, .textbox, table), so it follows without changes.
+ * A table of its own scrolls sideways in a box on a narrow screen. It can ask for more:
+ *
+ *   class="cc-rows"    on a table: each row reads as a block on a phone, its cells placed
+ *                      by what they are (see "Phone: lists read as rows")
+ *   class="cc-sticky"  on a table that has to stay a grid: its first column stays in
+ *                      view while the rest scrolls
+ *   class="cc-inline"  round a box and the button that goes with it: they share a line
+ *
  * What CSS cannot do is at the end of js/admin.js under the same issue number.
  */
 
@@ -19,7 +28,8 @@
 
 /* Only seen on a narrow screen */
 #nav_toggle,
-#nav_overlay {
+#nav_overlay,
+.cc-sort {
     display: none
 }
 /* A table wider than its column scrolls inside this box, which admin.js puts round it */
@@ -343,6 +353,25 @@ fieldset {
         transform: none
     }
 
+    /* The choices above a list are as wide as what they say, so the line of them fits */
+    table.filter select.textbox {
+        width: auto;
+        max-width: 100%
+    }
+
+    /* A grid that has to stay a grid (class="cc-sticky") scrolls sideways in its box, and its
+       first column stays where it is, so each row keeps its name */
+    .cc-scroll-x > table.cc-sticky > * > tr > :first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        max-width: 38vw;
+        box-shadow: 1px 0 0 var(--border-strong)
+    }
+    .cc-scroll-x > table.cc-sticky > tbody > tr:nth-child(odd) > :first-child {
+        background-color: var(--bg)
+    }
+
     /* The bar of buttons under a form runs edge to edge */
     .form_control {
         margin: 0 -10px;
@@ -443,6 +472,38 @@ fieldset {
         max-width: 100%
     }
 
+    /* A list of names and what they stand for (the dashboard's store overview, a product's
+       specification): the name has the room it needs */
+    #advanced dl,
+    #specs dl {
+        display: grid;
+        grid-template-columns: minmax(7em, 42%) minmax(0, 1fr)
+    }
+    #advanced dt,
+    #advanced dd,
+    #specs dt,
+    #specs dd {
+        float: none;
+        width: auto;
+        padding: 3px 4px;
+        text-indent: 0;
+        overflow-wrap: anywhere
+    }
+
+    /* Release notes: the choice of version goes above its column's name, and a long issue
+       number wraps to leave the room to what it says */
+    .new_features thead span {
+        float: none;
+        display: block;
+        margin: 4px 0;
+        font-weight: 400
+    }
+    .new_features tbody td:first-child {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        width: 6.5em
+    }
+
     /* A jQuery UI dialog keeps inside the screen (admin.modal.js already holds its own to 95% of it) */
     .ui-dialog {
         left: 8px !important;
@@ -452,52 +513,78 @@ fieldset {
     }
 }
 
-/* ---------- Phone: lists read as rows ---------- */
+/* ---------- Lists read as rows: on a phone, and wherever they would not fit ---------- */
 
-/* A list marked class="cc-rows" drops its table shape on a phone. Each row becomes a block:
-   its title with a figure at the right, then its details, then a line with its switches or
-   status at the left and its controls at the right. A cell says which it is with one of
-   r-check, r-thumb, r-title, r-side, r-meta, r-status, r-toggle, r-actions, or r-hide to be
-   left out. data-label names a detail or a switch that the column heading used to name.
-   The cells can be in any order in the row: these classes place them. */
-@media (max-width: 700px) {
-    table.cc-rows,
-    table.cc-rows > tbody,
-    table.cc-rows > tfoot,
-    table.cc-rows > tfoot > tr {
+/* A list marked class="cc-rows" drops its table shape on a phone. On a screen between a phone
+   and a desktop (a tablet held upright) it stays a table if it fits its column, and drops its
+   shape if it would have had to scroll sideways: admin.js marks it "cc-squeezed". The script
+   in the head (admin.theme.js) marks <html> "cc-tablet" on such a screen before anything is
+   drawn; without that mark every such list reads as rows, as on a phone. Each row becomes a block:
+   its title with a figure at the right, its details, any boxes it has to fill in, then a line
+   with its switches or status at the left and its controls at the right. A cell says which
+   part it is:
+
+     r-check    a tick box or a drag handle, at the top left
+     r-thumb    a small picture or icon, under it
+     r-title    the row's name
+     r-side     a figure at the top right (a price, a total)
+     r-meta     a detail, on the line under the title, one after another
+     r-text     a longer piece of text, on a line of its own
+     r-field    a box to fill in, half the width of the row (with r-wide, all of it)
+     r-status   a status, drawn as a pill
+     r-toggle   a switch
+     r-actions  the row's controls
+     r-buttons  buttons that act on the row, beside its status
+     r-hide     left out on a phone
+
+   data-label names a detail, a box or a switch that the column heading used to name; a cell
+   marked r-label takes that name from its column's heading by itself (admin.js).
+   The cells can be in any order in the row: these classes place them. A row that has
+   only a title and controls keeps them on one line. */
+@media (max-width: 900px) {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed),
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr:not(.inline-source) {
         display: block;
         width: auto
     }
-    table.cc-rows > thead,
-    table.cc-rows > tbody > tr > .r-hide {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > thead,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-hide,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-blank {
         display: none
     }
-    table.cc-rows > tbody > tr {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr {
         position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 3px 0;
+        gap: 3px 8px;
         /* A table row's height is a least height; a block's is a fixed one */
         height: auto;
         min-height: 30px;
-        padding: 10px 6px 8px 40px;
+        padding: 10px 8px 8px;
         border-bottom: 1px solid var(--border)
     }
-    /* Ends the line of details, so the switches and controls start a line of their own */
-    table.cc-rows > tbody > tr::before {
-        content: "";
-        order: 3;
-        flex: 0 0 100%;
-        height: 0
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:has(> .r-check),
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:has(> .r-thumb) {
+        padding-left: 40px
     }
-    table.cc-rows > tbody > tr:nth-child(odd) {
+    /* Ends the lines of details, so the switches and controls start a line of their own */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr::before {
+        content: "";
+        order: 7;
+        flex: 0 0 100%;
+        height: 0;
+        margin-top: -3px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:nth-child(odd) {
         background: var(--rowOdd)
     }
-    table.cc-rows > tbody > tr:nth-child(even) {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:nth-child(even) {
         background: var(--rowEven)
     }
-    table.cc-rows > tbody > tr > td {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > td {
         display: block;
         order: 2;
         flex: 0 1 auto;
@@ -510,32 +597,60 @@ fieldset {
         text-align: left !important;
         white-space: normal
     }
-    table.cc-rows > tbody > tr > .r-check {
-        position: absolute;
-        top: 11px;
-        left: 9px
+    /* A row that says the list is empty */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > td[colspan] {
+        flex: 1 1 100%;
+        padding: 6px 0;
+        text-align: center !important
     }
-    table.cc-rows > tbody > tr > .r-thumb {
+    /* The cell is the target, so a finger need not land on the box itself (admin.js) */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-check {
+        position: absolute;
+        top: 0;
+        left: 0;
+        box-sizing: border-box;
+        width: 40px;
+        height: 42px;
+        padding: 11px 0 0 9px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-thumb {
         position: absolute;
         top: 42px;
         left: 6px;
         width: 28px;
         text-align: center !important
     }
-    table.cc-rows > tbody > tr > .r-thumb img {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-thumb img {
         max-width: 28px;
         max-height: 28px
     }
-    table.cc-rows > tbody > tr > .r-title {
+    /* With no tick box above it, the picture takes its place */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:not(:has(> .r-check)) > .r-thumb {
+        top: 12px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-title {
         order: 1;
         flex: 1 1 100%;
         font-size: 15px;
         font-weight: 600
     }
-    table.cc-rows > tbody > tr:has(> .r-side) > .r-title {
-        padding-right: 104px
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:has(> .r-side) > .r-title {
+        padding-right: 104px;
+        box-sizing: border-box
     }
-    table.cc-rows > tbody > tr > .r-side {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-title[data-label]::before {
+        content: attr(data-label) ": ";
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--text-light)
+    }
+    /* What a title cell says under its name (a category, the start of a review) */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-title > div,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-title > small {
+        font-size: 13px;
+        font-weight: 400
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-side {
         position: absolute;
         top: 10px;
         right: 8px;
@@ -543,75 +658,325 @@ fieldset {
         font-weight: 600;
         text-align: right !important
     }
-    table.cc-rows > tbody > tr > .r-meta {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta {
         font-size: 13px;
         color: var(--text-light)
     }
-    table.cc-rows > tbody > tr > .r-meta[data-label]::before {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta[data-label]::before {
         content: attr(data-label) ": "
     }
-    table.cc-rows > tbody > tr > .r-meta ~ .r-meta::before {
+    /* A dot after each detail that has another after it: where the line wraps, the dot ends
+       the line it is on and never starts the next */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta:not(.r-icon):not(.r-line):not(.r-end):has(~ .r-meta:not(.r-blank):not(.r-hide))::after {
         content: "\00b7";
-        margin: 0 6px
+        margin-left: 8px
     }
-    table.cc-rows > tbody > tr > .r-meta ~ .r-meta[data-label]::before {
-        content: "\00b7\00a0\00a0" attr(data-label) ": ";
-        margin: 0 0 0 6px
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-icon {
+        margin-right: -4px
     }
-    table.cc-rows > tbody > tr > .r-icon + .r-meta::before {
-        content: none
+    /* A detail with a copy button: the button follows what it copies, and the dot follows both */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta:has(> .copy_text) {
+        display: inline-flex;
+        align-items: center
     }
-    table.cc-rows > tbody > tr > .r-icon {
-        margin-right: 4px
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta > .copy_text {
+        float: none;
+        order: 2;
+        margin: 0 0 0 5px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-meta:has(> .copy_text)::after {
+        order: 3
+    }
+    /* A detail that takes the whole line (an address, a long name) */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-line {
+        flex: 1 1 100%
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-text {
+        order: 3;
+        flex: 1 1 100%;
+        font-size: 13px;
+        line-height: 1.45
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-text[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--text-light)
+    }
+    /* Boxes to fill in: two to a line, each under its name */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:has(> .r-field)::after {
+        content: "";
+        order: 4;
+        flex: 0 0 100%;
+        height: 0;
+        margin-top: -3px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field {
+        order: 5;
+        flex: 0 1 calc(50% - 4px);
+        /* What follows the box in its cell (a % sign, a star) stays beside it */
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 4px;
+        margin: 3px 0
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field.r-wide {
+        flex-basis: 100%
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field.r-third {
+        flex-basis: calc(33.33% - 6px)
+    }
+    /* A box of less weight goes after the others */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field.r-later {
+        order: 6
+    }
+    /* A row that adds to the list */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr.r-new {
+        background: var(--panel-muted)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 100%;
+        margin-bottom: 2px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--text-light)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field select,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-field textarea {
+        box-sizing: border-box;
+        flex: 1 1 6em;
+        width: auto !important;
+        min-width: 0;
+        max-width: none !important;
+        margin: 0
     }
     /* The last line: switches or a status at the left, the row's controls at the right */
-    table.cc-rows > tbody > tr > .r-toggle,
-    table.cc-rows > tbody > tr > .r-status {
-        order: 4;
-        margin: 4px 14px 2px 0
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-toggle,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-status,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-buttons {
+        order: 8;
+        margin: 4px 6px 2px 0
     }
-    table.cc-rows > tbody > tr > .r-toggle[data-label]::before {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-buttons:empty {
+        display: none
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-toggle {
+        display: flex;
+        align-items: center
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-toggle[data-label]::before {
         content: attr(data-label);
         margin-right: 6px;
         font-size: 12px;
         color: var(--text-light)
     }
-    table.cc-rows > tbody > tr > .r-status {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-status {
         padding: 2px 9px;
         font-size: 12px;
         border-radius: 10px;
         background: var(--panel-muted) !important
     }
-    table.cc-rows > tbody > tr > .r-actions {
-        order: 5;
+    /* A status that brings a pill of its own */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-status.r-plain {
+        padding: 0;
+        background: none !important
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions {
+        order: 9;
         margin-left: auto;
         text-align: right !important;
         white-space: nowrap
     }
-    table.cc-rows > tbody > tr > .r-actions > a {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions > a:not(.button),
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions > span > a:not(.button) {
         display: inline-block;
+        box-sizing: border-box;
         min-width: 36px;
-        padding: 6px 3px;
-        font-size: 18px;
+        min-height: 36px;
+        padding: 7px 4px;
         text-align: center
     }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions a:not(.button) > i.fa,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions > i.fa {
+        padding: 0;
+        font-size: 18px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions a.button {
+        margin-left: 4px
+    }
+    /* Controls kept in cells of their own stay together at the right */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr > .r-actions ~ .r-actions {
+        margin-left: 0
+    }
+    /* A row marked r-split gives its controls a line of their own, under its switches */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr.r-split::after {
+        content: "";
+        order: 9;
+        flex: 0 0 100%;
+        height: 0;
+        margin-top: -3px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr.r-split > .r-actions {
+        order: 10
+    }
+    /* Only a title and controls: one line */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:not(:has(> .r-meta, > .r-text, > .r-field, > .r-toggle, > .r-status)) {
+        flex-wrap: nowrap
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:not(:has(> .r-meta, > .r-text, > .r-field, > .r-toggle, > .r-status))::before {
+        content: none
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tbody > tr:not(:has(> .r-meta, > .r-text, > .r-field, > .r-toggle, > .r-status)) > .r-title {
+        flex: 1 1 auto
+    }
+    /* A row under the list that adds to it is laid out as its rows are */
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        height: auto;
+        padding: 12px 8px;
+        background: var(--panel-muted)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > td {
+        display: block;
+        padding: 0;
+        border: 0;
+        text-align: left !important
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-hide {
+        display: none
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-title {
+        order: 1;
+        flex: 1 1 100%;
+        font-weight: 600
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-field {
+        order: 2;
+        flex: 1 1 calc(50% - 4px)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-field.r-wide {
+        flex-basis: 100%
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-field[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--text-light)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-field select {
+        box-sizing: border-box;
+        width: 100% !important;
+        max-width: none;
+        margin: 0
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-toggle {
+        order: 3;
+        display: flex;
+        align-items: center;
+        margin-right: 6px
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-toggle[data-label]::before {
+        content: attr(data-label);
+        margin-right: 6px;
+        font-size: 12px;
+        color: var(--text-light)
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-actions {
+        order: 4;
+        margin-left: auto
+    }
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr.r-row > .r-actions i {
+        padding: 8px;
+        font-size: 20px
+    }
     /* What is done with the ticked rows */
-    table.cc-rows > tfoot > tr {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr {
+        /* A table row's height is a least height; a block's is a fixed one */
+        height: auto;
         padding: 8px 6px
     }
-    table.cc-rows > tfoot > tr > td {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr > td {
         display: block;
         padding: 3px 0;
         border: 0;
         text-align: left
     }
-    table.cc-rows > tfoot > tr > td:empty,
-    table.cc-rows > tfoot img[src*="select_all"] {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot > tr > td:empty,
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot img[src*="select_all"] {
         display: none
     }
-    table.cc-rows > tfoot select.textbox {
+    :is(html:not(.cc-tablet) table.cc-rows, table.cc-rows.cc-squeezed) > tfoot select.textbox {
         margin: 4px 0
     }
+}
+
+/* On a screen between a phone's and a desktop's, a list that is too wide first gives up the
+   columns a phone leaves out, and stays a table if that is enough (admin.js marks it "cc-trimmed") */
+@media (max-width: 900px) {
+    html.cc-tablet table.cc-rows.cc-trimmed:not(.cc-squeezed) > thead > tr > .r-hide,
+    html.cc-tablet table.cc-rows.cc-trimmed:not(.cc-squeezed) > tbody > tr > .r-hide {
+        display: none
+    }
+}
+
+/* The column headings of such a list are not shown, so what it can be sorted by is offered as a
+   strip of buttons above it (admin.js makes it from the headings' own sort links) */
+@media (max-width: 900px) {
+    html:not(.cc-tablet) .cc-sort,
+    .cc-sort.cc-shown {
+        display: flex;
+        align-items: center;
+        clear: both;
+        gap: 6px;
+        margin: 6px 0 2px;
+        padding: 2px 0 6px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch
+    }
+    .cc-sort::-webkit-scrollbar {
+        display: none
+    }
+    .cc-sort > i {
+        flex: 0 0 auto;
+        margin: 0 2px 0 4px;
+        color: var(--text-light)
+    }
+    .cc-sort > a {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 32px;
+        padding: 0 12px;
+        font-size: 13px;
+        color: var(--text);
+        text-decoration: none;
+        background: var(--panel-muted);
+        border: 1px solid var(--border);
+        border-radius: 16px
+    }
+    .cc-sort > a.cc-sort--on {
+        color: var(--text-invert);
+        background: var(--primary-accent);
+        border-color: var(--primary-accent)
+    }
+    .cc-sort > a.cc-sort--on i {
+        color: inherit
+    }
+}
+
+/* ---------- Phone: the choices above a list ---------- */
+
+@media (max-width: 700px) {
     /* The choices above a list keep their columns (a name over each choice) and share the width */
     table.filter {
         display: block;
@@ -631,6 +996,8 @@ fieldset {
         display: block;
         width: auto;
         min-width: 0;
+        /* A table cell's height is a least height; a block's is a fixed one */
+        height: auto;
         padding: 0;
         background: none !important
     }
@@ -641,6 +1008,99 @@ fieldset {
     }
     table.filter > tbody > tr > td:nth-child(n+3) select.textbox {
         width: 100%
+    }
+}
+
+/* ---------- Phone: above and beside a list ---------- */
+
+@media (max-width: 700px) {
+    /* The products list has a second row of choices: how many to a page comes first, then the
+       category and the status side by side, each under its name */
+    table.filter:has(tr + tr) > tbody {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    }
+    table.filter:has(tr + tr) > tbody > tr:first-child > td:nth-child(-n+2),
+    table.filter:has(tr + tr) > tbody > tr + tr > td:nth-child(2) {
+        display: none
+    }
+    table.filter:has(tr + tr) > tbody > tr + tr > td:first-child {
+        grid-row: 1;
+        grid-column: 1 / -1
+    }
+    table.filter:has(tr + tr) > tbody > tr:first-child > td:nth-child(n+3) {
+        grid-row: 2;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--text-light)
+    }
+    table.filter:has(tr + tr) > tbody > tr + tr > td:nth-child(n+3) {
+        grid-row: 3
+    }
+    table.filter:has(tr + tr) > tbody > tr > td:nth-child(3) {
+        grid-column: 1
+    }
+    table.filter:has(tr + tr) > tbody > tr > td:nth-child(4) {
+        grid-column: 2
+    }
+    /* The letters a list can be narrowed to: a strip that scrolls, each letter big enough to tap */
+    ul.char_filter {
+        justify-content: flex-start;
+        gap: 3px;
+        margin: 8px 0 4px;
+        padding-bottom: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch
+    }
+    ul.char_filter::-webkit-scrollbar {
+        display: none
+    }
+    ul.char_filter li {
+        flex: 0 0 auto
+    }
+    ul.char_filter li a,
+    ul.char_filter li.selected {
+        display: block;
+        box-sizing: border-box;
+        min-width: 32px;
+        padding: 7px 6px;
+        border-radius: 3px;
+        background: var(--panel-muted)
+    }
+    ul.char_filter li.selected {
+        color: var(--text-invert);
+        background: var(--primary-accent)
+    }
+    /* A box and the button that goes with it share a line; a name for them sits above */
+    .cc-inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px
+    }
+    .cc-inline > label {
+        flex: 1 1 100%
+    }
+    .cc-inline > input[type="text"],
+    .cc-inline > input[type="search"],
+    .cc-inline > input[type="email"],
+    .cc-inline > select,
+    .cc-inline > .textbox {
+        flex: 1 1 8em;
+        width: auto;
+        min-width: 0
+    }
+    /* A part of a form that keeps to a share of a wide page takes all of a narrow one */
+    fieldset.width_30,
+    fieldset.width_40,
+    fieldset.width_50,
+    .redirect-add,
+    .redirect-filter {
+        width: auto
+    }
+    .redirect-filter input.textbox {
+        flex: 1 1 100%;
+        width: auto
     }
 }
 
@@ -761,6 +1221,114 @@ fieldset {
     table#items > tbody > tr.order_summary.total > td {
         font-weight: 700
     }
+
+    /* An order's items to change: a block for each, its name over quantity, unit price and price */
+    table#order-builder,
+    table#order-builder > tbody,
+    table#order-builder > tfoot {
+        display: block;
+        width: auto
+    }
+    table#order-builder > thead {
+        display: none
+    }
+    table#order-builder > tbody > tr,
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] {
+        display: grid;
+        grid-template-columns: 4.2em minmax(0, 1fr) minmax(0, 1fr) 36px;
+        gap: 6px 8px;
+        align-items: end;
+        /* A table row's height is a least height; a block's is a fixed one */
+        height: auto;
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--border)
+    }
+    table#order-builder > tbody > tr > td,
+    table#order-builder > tfoot > tr > td,
+    table#order-builder > tfoot > tr > th {
+        display: block;
+        height: auto;
+        padding: 0;
+        border: 0;
+        background: none !important;
+        text-align: left !important
+    }
+    table#order-builder > tbody > tr > td:nth-child(1),
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] > td:nth-child(1) {
+        grid-column: 1;
+        grid-row: 2
+    }
+    table#order-builder > tbody > tr > td:nth-child(2),
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] > td:nth-child(2) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        font-weight: 600
+    }
+    table#order-builder > tbody > tr > td:nth-child(3),
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] > td:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2
+    }
+    table#order-builder > tbody > tr > td:nth-child(4),
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] > td:nth-child(4) {
+        grid-column: 3;
+        grid-row: 2
+    }
+    table#order-builder > tbody > tr > td:nth-child(5),
+    table#order-builder > tfoot > tr[data-cc-row-kind="staging"] > td:nth-child(5) {
+        grid-column: 4;
+        grid-row: 2;
+        align-self: center;
+        padding-top: 16px;
+        text-align: center !important
+    }
+    table#order-builder td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--text-light)
+    }
+    table#order-builder td input.textbox,
+    table#order-builder td select.textbox,
+    table#order-builder #ajax_name,
+    table#order-builder .quantity {
+        box-sizing: border-box;
+        width: 100% !important;
+        max-width: none
+    }
+    table#order-builder .dymanic_options {
+        margin-top: 6px;
+        font-weight: 400
+    }
+    table#order-builder td a.remove i,
+    table#order-builder td a.add i,
+    table#order-builder td a.refresh i {
+        padding: 8px;
+        font-size: 18px
+    }
+    /* The totals under them: a name, its box, and a control where it has one */
+    table#order-builder > tfoot > tr:not(.inline-source):not([data-cc-row-kind="staging"]) {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: auto;
+        padding: 4px 2px
+    }
+    table#order-builder > tfoot > tr > th {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-weight: 600;
+        text-align: right !important
+    }
+    table#order-builder > tfoot > tr > th + td {
+        flex: 0 0 8.5em
+    }
+    table#order-builder > tfoot > tr > th + td + td {
+        flex: 0 0 36px;
+        text-align: center !important
+    }
 }
 
 /* ---------- Touch: any width ---------- */
@@ -797,11 +1365,37 @@ fieldset {
     .form_control input[type="button"],
     .form_control button,
     input[type="submit"],
+    input[type="button"],
     button.button,
-    a.button {
+    a.button,
+    span.button,
+    div.button {
+        box-sizing: border-box;
         min-height: 40px;
         padding-left: 16px;
         padding-right: 16px
+    }
+    /* A link drawn as a button keeps its words in the middle of it */
+    a.button,
+    span.button,
+    div.button,
+    button.button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        vertical-align: middle;
+        text-align: center
+    }
+    /* The small buttons (Go, Search, a row's own button) stay small, but not too small to press */
+    input[type="submit"].tiny,
+    input[type="button"].tiny,
+    button.tiny,
+    a.button.tiny,
+    .mini_button {
+        min-height: 36px;
+        padding: 0 12px !important;
+        font-size: 12px !important
     }
     div.pagination a,
     div.pagination div.current {

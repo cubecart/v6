@@ -502,7 +502,7 @@
 {if isset($RECENT_EXTENSIONS)}
 <div id="extensions_recent" class="tab_content">
    <h3>{$LANG.dashboard.title_extensions_recent}</h3>
-   <table width="100%">
+   <table width="100%" class="cc-rows">
       <thead>
          <tr>
             <th>{$LANG.common.hide}</th>
@@ -517,18 +517,18 @@
       <tbody>
       {foreach from=$RECENT_EXTENSIONS item=ext}
          <tr>
-            <td nowrap="nowrap" style="text-align:center"><a href="?_g=dashboard&amp;ack=extension&amp;name={$ext.name|escape:'url'}#extensions_recent" title="{$LANG.common.hide|default:'Hide'}"><i class="fa fa-times"></i></a></td>
-            <td>
+            <td nowrap="nowrap" style="text-align:center" class="r-actions"><a href="?_g=dashboard&amp;ack=extension&amp;name={$ext.name|escape:'url'}#extensions_recent" title="{$LANG.common.hide|default:'Hide'}"><i class="fa fa-times"></i></a></td>
+            <td class="r-title">
                {if $ext.recommended}<i class="fa fa-star" style="color:#e88e22" title="{$LANG.common.recommended|default:'Recommended'}"></i> {/if}
                <strong>{$ext.name|escape}</strong>
                {if $ext.category} <small style="color:#888">&middot; {$ext.category|escape}</small>{/if}
                {if $ext.is_installed} <span class="ext-badge ext-badge-installed" style="margin-left:4px"><i class="fa fa-check"></i> {$LANG.module.ext_installed|default:'Installed'}</span>{/if}
             </td>
-            <td>{if $ext.description}{$ext.description|truncate:140:"…"|escape}{/if}</td>
-            <td nowrap="nowrap">{$ext.creator|escape}</td>
-            <td nowrap="nowrap">v{$ext.version|escape}</td>
-            <td nowrap="nowrap">{if $ext.price}{$ext.price|escape}{else}{$LANG.common.free}{/if}</td>
-            <td nowrap="nowrap">{$ext.date|escape}</td>
+            <td class="r-text">{if $ext.description}{$ext.description|truncate:140:"…"|escape}{/if}</td>
+            <td nowrap="nowrap" class="r-meta">{$ext.creator|escape}</td>
+            <td nowrap="nowrap" class="r-meta">v{$ext.version|escape}</td>
+            <td nowrap="nowrap" class="r-meta">{if $ext.price}{$ext.price|escape}{else}{$LANG.common.free}{/if}</td>
+            <td nowrap="nowrap" class="r-meta">{$ext.date|escape}</td>
          </tr>
       {/foreach}
       </tbody>

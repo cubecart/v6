@@ -16,7 +16,7 @@
 	  <label><input type="checkbox" id="toggle_report_columns"> {$LANG.reports.show_all_columns}</label>
 	</div>
 	<div class="report-scroll">
-	<table class="report-table hide-extra">
+	<table class="report-table hide-extra cc-sticky">
 	  <thead>
 		<tr>
 		  <td>{$LANG.orders.order_number}</td>

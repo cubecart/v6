@@ -191,7 +191,7 @@
 	  {/foreach}
 	  {/if}
 	  {if $TABLES}
-	  <table width="650">
+	  <table width="650" class="cc-rows">
 	  	<thead>
 	  	  <tr>
 	  	    <td width="10">&nbsp;</td>
@@ -207,14 +207,14 @@
 	  	<tbody>
 	  	  {foreach from=$TABLES item=table}
 	  	  <tr>
-	  		<td><input type="checkbox" id="{$table.Name}" name="tablename[]" value="{$table.Name}" class="table"></td>
-	  		<td><label for="{$table.Name}">{$table.Name_Display}</label></td>
-	  		<td>{$table.Rows}</td>
-	  		<td>{$table.Engine}</td>
-	  		<td>{$table.Collation}</td>
-	  		<td>{$table.Data_length}</td>
-	  		<td>{$table.Data_free}</td>
-	  		<td style="text-align:center">{if $table.errors}
+	  		<td class="r-check"><input type="checkbox" id="{$table.Name}" name="tablename[]" value="{$table.Name}" class="table"></td>
+	  		<td class="r-title"><label for="{$table.Name}">{$table.Name_Display}</label></td>
+	  		<td class="r-meta r-label">{$table.Rows}</td>
+	  		<td class="r-meta">{$table.Engine}</td>
+	  		<td class="r-meta">{$table.Collation}</td>
+	  		<td class="r-side">{$table.Data_length}</td>
+	  		<td class="r-meta r-label">{$table.Data_free}</td>
+	  		<td style="text-align:center" class="r-meta r-label">{if $table.errors}
 	  			<i class="fa fa-exclamation-triangle" aria-hidden="true" title="{$table.errors}"></i>
 	  		{else}
 	  			{$LANG.common.ok}

@@ -83,7 +83,7 @@
 
 	<fieldset><legend>{$LANG.customer.merge_likely}</legend>
 	  {if !empty($MERGE_CANDIDATES)}
-	  <table width="100%">
+	  <table width="100%" class="cc-rows">
 		<thead>
 		  <tr>
 			<td width="32">&nbsp;</td>
@@ -98,13 +98,13 @@
 		<tbody>
 		  {foreach from=$MERGE_CANDIDATES item=candidate}
 		  <tr>
-			<td align="center"><input type="radio" name="merge[pick]" id="merge_pick_{$candidate.customer_id}" value="{$candidate.customer_id}"></td>
-			<td><label for="merge_pick_{$candidate.customer_id}">{$candidate.name}</label></td>
-			<td>{$candidate.email}</td>
-			<td><i class="fa fa-user {if $candidate.type==2}unregistered{else}registered{/if}"></i> {$candidate.type_name}</td>
-			<td>{$candidate.registered}</td>
-			<td style="text-align:center">{$candidate.orders}</td>
-			<td>{$candidate.reasons}</td>
+			<td align="center" class="r-check"><input type="radio" name="merge[pick]" id="merge_pick_{$candidate.customer_id}" value="{$candidate.customer_id}"></td>
+			<td class="r-title"><label for="merge_pick_{$candidate.customer_id}">{$candidate.name}</label></td>
+			<td class="r-meta">{$candidate.email}</td>
+			<td class="r-meta r-line"><i class="fa fa-user {if $candidate.type==2}unregistered{else}registered{/if}"></i> {$candidate.type_name}</td>
+			<td class="r-meta" data-label="{$LANG.customer.date_registered}">{$candidate.registered}</td>
+			<td style="text-align:center" class="r-meta" data-label="{$LANG.customer.order_count}">{$candidate.orders}</td>
+			<td class="r-text">{$candidate.reasons}</td>
 		  </tr>
 		  {/foreach}
 		</tbody>

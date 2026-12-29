@@ -17,7 +17,7 @@
       {/if}
       <fieldset class="width_40">
             <legend>{$LANG.common.filter}</legend>
-            <div>
+            <div class="cc-inline">
                   <label class="narrow">{$LANG.statistics.search_term}</label>
                   <input type="text" name="email_filter" value="{$EMAIL_FILTER}">
                   <input type="submit" name="submit" class="tiny" value="{$LANG.common.go}">
@@ -25,7 +25,7 @@
             </div>
       </fieldset>
       {if $SUBSCRIBERS}
-      <table>
+      <table class="cc-rows">
          <thead>
             <th></th>
             <th>{$LANG.common.email}</th>
@@ -39,14 +39,14 @@
          <tbody>
             {foreach from=$SUBSCRIBERS item=subscriber}
             <tr>
-               <td><input type="checkbox" name="rem_subscriber[{$subscriber.subscriber_id}]" value="1" class="subscribers"></td>
-               <td>{if $subscriber.customer_id > 0}<a href="?_g=customers&action=edit&customer_id={$subscriber.customer_id}">{$subscriber.email}</a>{else}{$subscriber.email}{/if}</td>
-               <td style="text-align:center">{$subscriber.ip_address}</td>
-               <td style="text-align:center">{$subscriber.date}</td>
-               <td style="text-align:center">{if $subscriber.status}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
-               <td style="text-align:center">{if $subscriber.imported}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
-               <td style="text-align:center">{if $subscriber.dbl_opt}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
-               <td style="text-align:center"><a href="#" onclick="$.colorbox({ href:'{$STORE_URL}/{$SKIN_VARS.admin_file}?_g=xml&function=subscriber_log&email={$subscriber.email|escape:'url'}'})">{$LANG.common.log}</a> <a href="?_g=customers&node=subscribers&delete={$subscriber.subscriber_id}&token={$SESSION_TOKEN}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
+               <td class="r-check"><input type="checkbox" name="rem_subscriber[{$subscriber.subscriber_id}]" value="1" class="subscribers"></td>
+               <td class="r-title">{if $subscriber.customer_id > 0}<a href="?_g=customers&action=edit&customer_id={$subscriber.customer_id}">{$subscriber.email}</a>{else}{$subscriber.email}{/if}</td>
+               <td style="text-align:center" class="r-meta">{$subscriber.ip_address}</td>
+               <td style="text-align:center" class="r-meta">{$subscriber.date}</td>
+               <td style="text-align:center" class="r-meta" data-label="{$LANG.newsletter.subscribed}">{if $subscriber.status}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
+               <td style="text-align:center" class="r-meta" data-label="{$LANG.catalogue.imported}">{if $subscriber.imported}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
+               <td style="text-align:center" class="r-meta" data-label="{$LANG.newsletter.dbl_opt_in}">{if $subscriber.dbl_opt}<i class="fa fa-check"></i>{else}<i class="fa fa-times"></i>{/if}</td>
+               <td style="text-align:center" class="r-actions"><a href="#" onclick="$.colorbox({ href:'{$STORE_URL}/{$SKIN_VARS.admin_file}?_g=xml&function=subscriber_log&email={$subscriber.email|escape:'url'}'})">{$LANG.common.log}</a> <a href="?_g=customers&node=subscribers&delete={$subscriber.subscriber_id}&token={$SESSION_TOKEN}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
             </tr>
             {/foreach}
          </tbody>
@@ -72,7 +72,7 @@
       {/if}
       <fieldset class="width_30">
             <legend>{$LANG.newsletter.log_search}</legend>
-            <div><label class="narrow">{$LANG.user.email}</label>
+            <div class="cc-inline"><label class="narrow">{$LANG.user.email}</label>
             <input type="text" name="email_history" id="email_history" value="">
             <input type="button" name="submit" onclick="$.colorbox({ href:'{$STORE_URL}/{$SKIN_VARS.admin_file}?_g=xml&function=subscriber_log&email='+$('#email_history').val()})" class="tiny" value="{$LANG.common.go}">
             </div>
@@ -116,7 +116,7 @@
                   <input type="submit" class="tiny" id="mailing_list_export" value="{$LANG.common.export}">
             </div>
             </fieldset>
-            <table>
+            <table class="cc-rows">
             <thead>
                   <tr>
                   <td>{$LANG.email.email_macro}</td>
@@ -126,29 +126,29 @@
             </thead>
             <tbody>
                   <tr>
-                  <td>{literal}{$EMAIL_ADDRESS}{/literal}</td>
-                  <td style="text-align:center"><i class="fa fa-check" alt="{$LANG.common.yes}"></i></td>
-                  <td>{$LANG.user.email_address} {$LANG.email.example_email}</td>
+                  <td class="r-title">{literal}{$EMAIL_ADDRESS}{/literal}</td>
+                  <td style="text-align:center" class="r-meta r-label"><i class="fa fa-check" alt="{$LANG.common.yes}"></i></td>
+                  <td class="r-text">{$LANG.user.email_address} {$LANG.email.example_email}</td>
                   </tr>
                   <tr>
-                  <td>{literal}{$FULL_NAME_LONG}{/literal}</td>
-                  <td style="text-align:center"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
-                  <td>{$LANG.user.fullname_long} {$LANG.email.example_fullname_long}</td>
+                  <td class="r-title">{literal}{$FULL_NAME_LONG}{/literal}</td>
+                  <td style="text-align:center" class="r-meta r-label"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
+                  <td class="r-text">{$LANG.user.fullname_long} {$LANG.email.example_fullname_long}</td>
                   </tr>
                   <tr>
-                  <td>{literal}{$FULL_NAME_SHORT}{/literal}</td>
-                  <td style="text-align:center"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
-                  <td>{$LANG.user.fullname_short} {$LANG.email.example_fullname_short}</td>
+                  <td class="r-title">{literal}{$FULL_NAME_SHORT}{/literal}</td>
+                  <td style="text-align:center" class="r-meta r-label"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
+                  <td class="r-text">{$LANG.user.fullname_short} {$LANG.email.example_fullname_short}</td>
                   </tr>
                   <tr>
-                  <td>{literal}{$FIRST_NAME}{/literal}</td>
-                  <td style="text-align:center"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
-                  <td>{$LANG.user.name_first} {$LANG.email.example_name_first}</td>
+                  <td class="r-title">{literal}{$FIRST_NAME}{/literal}</td>
+                  <td style="text-align:center" class="r-meta r-label"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
+                  <td class="r-text">{$LANG.user.name_first} {$LANG.email.example_name_first}</td>
                   </tr>
                   <tr>
-                  <td>{literal}{$LAST_NAME}{/literal}</td>
-                  <td style="text-align:center"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
-                  <td>{$LANG.user.name_first} {$LANG.email.example_name_last}</td>
+                  <td class="r-title">{literal}{$LAST_NAME}{/literal}</td>
+                  <td style="text-align:center" class="r-meta r-label"><i class="fa fa-times" alt="{$LANG.common.no}"></i></td>
+                  <td class="r-text">{$LANG.user.name_first} {$LANG.email.example_name_last}</td>
                   </tr>
             </tbody>
             </table>

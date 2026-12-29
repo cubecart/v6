@@ -128,7 +128,7 @@
    </div>
 
    {if $CUSTOMERS}
-   <table class="ps-section">
+   <table class="ps-section cc-rows">
     <thead>
       <tr>
         <th>{$LANG.orders.customer_name}</th>
@@ -139,9 +139,9 @@
     <tbody>
       {foreach from=$CUSTOMERS item=c}
       <tr>
-        <td><a href="?_g=customers&action=edit&customer_id={$c.customer_id}">{$c.first_name} {$c.last_name}</a></td>
-        <td><a href="mailto:{$c.email}">{$c.email}</a></td>
-        <td class="text-center"><a href="?_g=orders&search[search_customer_id]={$c.customer_id}&search[product_id]={$PRODUCT.product_id}">{$c.purchases}</a></td>
+        <td class="r-title"><a href="?_g=customers&action=edit&customer_id={$c.customer_id}">{$c.first_name} {$c.last_name}</a></td>
+        <td class="r-meta"><a href="mailto:{$c.email}">{$c.email}</a></td>
+        <td class="text-center r-meta r-label"><a href="?_g=orders&search[search_customer_id]={$c.customer_id}&search[product_id]={$PRODUCT.product_id}">{$c.purchases}</a></td>
       </tr>
       {/foreach}
     </tbody>

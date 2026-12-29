@@ -476,7 +476,7 @@
    <div id="Options" class="tab_content">
       <h3>{$LANG.catalogue.title_product_options}</h3>
       <fieldset>
-         <table>
+         <table class="cc-rows product-options">
             <thead>
                <tr>
                   <td>{$LANG.common.status}</td>
@@ -497,52 +497,52 @@
                {foreach from=$options item=option}
                {if $option.from_assigned}
                <tr id="option_{$option.assign_id}">
-                  <td style="text-align:center"><input type="hidden" id="enable_{$option.assign_id}" name="option_update[{$option.assign_id}][set_enabled]" value="{$option.set_enabled}" class="toggle"></td>
-                  <td style="text-align:center"><input type="hidden" id="matrix_include_{$option.assign_id}" name="option_update[{$option.assign_id}][matrix_include]" value="{$option.matrix_include}" class="toggle"></td>
-                  <td>{$option.display}</td>
-                  <td>{$option.set_name}</td>
-                  <td style="text-align:center"><input type="checkbox" name="option_update[{$option.assign_id}][option_default]" {if isset($option.option_default) && $option.option_default == 1}checked="checked"{/if} value="1"></td>
-                  <td style="text-align:center"><input type="checkbox" name="option_update[{$option.assign_id}][option_negative]" {if isset($option.option_negative) && $option.option_negative == 1}checked="checked"{/if} value="1"></td>
-                  <td><span class="editable number-right" name="option_update[{$option.assign_id}][option_price]" title="{$LANG.common.click_edit}">{$option.option_price}</span></td>
-                  <td style="text-align:center"><input type="checkbox" name="option_update[{$option.assign_id}][absolute_price]" {if isset($option.absolute_price) && $option.absolute_price == 1}checked="checked"{/if} value="1"></td>
-                  <td><span class="editable number" name="option_update[{$option.assign_id}][option_weight]" title="{$LANG.common.click_edit}">{$option.option_weight}</span></td>
-                  <td class="option_image" style="text-align:center">
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.status}"><input type="hidden" id="enable_{$option.assign_id}" name="option_update[{$option.assign_id}][set_enabled]" value="{$option.set_enabled}" class="toggle"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.catalogue.title_product_options_matrix}"><input type="hidden" id="matrix_include_{$option.assign_id}" name="option_update[{$option.assign_id}][matrix_include]" value="{$option.matrix_include}" class="toggle"></td>
+                  <td class="r-title">{$option.display}</td>
+                  <td class="r-meta" data-label="{$LANG.catalogue.title_option_set}">{$option.set_name}</td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.default}"><input type="checkbox" name="option_update[{$option.assign_id}][option_default]" {if isset($option.option_default) && $option.option_default == 1}checked="checked"{/if} value="1"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.negative}"><input type="checkbox" name="option_update[{$option.assign_id}][option_negative]" {if isset($option.option_negative) && $option.option_negative == 1}checked="checked"{/if} value="1"></td>
+                  <td class="r-field" data-label="{$LANG.common.price}"><span class="editable number-right" name="option_update[{$option.assign_id}][option_price]" title="{$LANG.common.click_edit}">{$option.option_price}</span></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.catalogue.absolute_price}"><input type="checkbox" name="option_update[{$option.assign_id}][absolute_price]" {if isset($option.absolute_price) && $option.absolute_price == 1}checked="checked"{/if} value="1"></td>
+                  <td class="r-field" data-label="{$LANG.common.weight}"><span class="editable number" name="option_update[{$option.assign_id}][option_weight]" title="{$LANG.common.click_edit}">{$option.option_weight}</span></td>
+                  <td class="option_image r-field r-wide" style="text-align:center" data-label="{$LANG.filemanager.file_type_image}">
                      <i class="fa fa-picture-o choose_option_img" id="selector_image_id_{$option.assign_id}" aria-hidden="true" title="{$LANG.filemanager.click_to_select}" rel="{$option.assign_id}" style="cursor:pointer;font-size:24px;color:#888;{if !empty($option.image_id)}display:none;{/if}"></i>
                      <img src="{$option.image}" id="option_image_preview_{$option.assign_id}" title="{$LANG.filemanager.click_to_select}" rel="{$option.assign_id}" data-filepath="{$option.filepath}" class="choose_option_img" style="max-width:60px;max-height:60px;cursor:pointer;{if empty($option.image_id)}display:none;{/if}" />
                      <div{if empty($option.image_id)} style="display: none;"{/if} id="remove_image_id_{$option.assign_id}" title="{$LANG.common.remove}" class="remove_option_img" rel="{$option.assign_id}">{$LANG.common.remove}</div>
                      <input type="hidden" name="option_update[{$option.assign_id}][image_id]" id="option_image_id_{$option.assign_id}" value="{$option.image_id}">
                   </td>
-                  <td style="text-align:center">
+                  <td style="text-align:center" class="r-actions">
                      {if !$option.set_member_id}<a href="#" name="option_remove" class="remove" rel="{$option.assign_id}" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>{else}<i class="fa fa-trash disabled" title="{$LANG.catalogue.delete_option_disabled}"></i>{/if}
                      <input type="hidden" id="data_{$option.assign_id}" value="{$option.data}">
                   </td>
                </tr>
                {else}
                <tr id="option_member_{$option.set_member_id}">
-                  <td style="text-align:center"><input type="hidden" id="enable_member_{$option.set_member_id}" name="option_create[{$option.set_member_id}][set_enabled]" value="{$option.set_enabled}" class="toggle"></td>
-                  <td style="text-align:center"><input type="hidden" id="matrix_include_member_{$option.set_member_id}" name="option_create[{$option.set_member_id}][matrix_include]" value="0" class="toggle"></td>
-                  <td>{$option.display}</td>
-                  <td>{$option.set_name}</td>
-                  <td style="text-align:center"><input type="checkbox" name="option_create[{$option.set_member_id}][option_default]" {if isset($option.option_default) && $option.option_default == 1}checked="checked"{/if}  value="1"></td>
-                  <td style="text-align:center"><input type="checkbox" name="option_create[{$option.set_member_id}][option_negative]" {if isset($option.option_negative) && $option.option_negative == 1}checked="checked"{/if}  value="1"></td>
-                  <td><span class="editable number-right" name="option_create[{$option.set_member_id}][option_price]" title="{$LANG.common.click_edit}">{$option.option_price}</span></td>
-                  <td style="text-align:center"><input type="checkbox" name="option_create[{$option.set_member_id}][absolute_price]" {if isset($option.absolute_price) && $option.absolute_price == 1}checked="checked"{/if}  value="1"></td>
-                  <td><span class="editable number" name="option_create[{$option.set_member_id}][option_weight]" title="{$LANG.common.click_edit}">{$option.option_weight}</span></td>
-                  <td></td>
-                  <td style="text-align:center"><i class="fa fa-trash disabled" title="{$LANG.catalogue.delete_option_disabled}"></i></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.status}"><input type="hidden" id="enable_member_{$option.set_member_id}" name="option_create[{$option.set_member_id}][set_enabled]" value="{$option.set_enabled}" class="toggle"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.catalogue.title_product_options_matrix}"><input type="hidden" id="matrix_include_member_{$option.set_member_id}" name="option_create[{$option.set_member_id}][matrix_include]" value="0" class="toggle"></td>
+                  <td class="r-title">{$option.display}</td>
+                  <td class="r-meta" data-label="{$LANG.catalogue.title_option_set}">{$option.set_name}</td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.default}"><input type="checkbox" name="option_create[{$option.set_member_id}][option_default]" {if isset($option.option_default) && $option.option_default == 1}checked="checked"{/if}  value="1"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.negative}"><input type="checkbox" name="option_create[{$option.set_member_id}][option_negative]" {if isset($option.option_negative) && $option.option_negative == 1}checked="checked"{/if}  value="1"></td>
+                  <td class="r-field" data-label="{$LANG.common.price}"><span class="editable number-right" name="option_create[{$option.set_member_id}][option_price]" title="{$LANG.common.click_edit}">{$option.option_price}</span></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.catalogue.absolute_price}"><input type="checkbox" name="option_create[{$option.set_member_id}][absolute_price]" {if isset($option.absolute_price) && $option.absolute_price == 1}checked="checked"{/if}  value="1"></td>
+                  <td class="r-field" data-label="{$LANG.common.weight}"><span class="editable number" name="option_create[{$option.set_member_id}][option_weight]" title="{$LANG.common.click_edit}">{$option.option_weight}</span></td>
+                  <td class="r-hide"></td>
+                  <td style="text-align:center" class="r-actions"><i class="fa fa-trash disabled" title="{$LANG.catalogue.delete_option_disabled}"></i></td>
                </tr>
                {/if}
                {/foreach}
                {/foreach}
             </tbody>
             <tfoot>
-               <tr>
-                  <td colspan="2">
+               <tr class="r-row">
+                  <td colspan="2" class="r-title">
                   {$LANG.catalogue.title_option_add}:
                   <input type="hidden" id="opt_set_enabled" value="1" rel="set_enabled" class="data">
                   <input type="hidden" id="opt_matrix_include" value="0" rel="matrix_include" class="data">
                   </td>
-                  <td>
+                  <td class="r-field r-wide">
                      <select id="opt_mid" class="textbox data">
                         <option value="">{$LANG.form.please_select}</option>
                         {if isset($OPTIONS_SELECT)}
@@ -560,18 +560,18 @@
                         {/if}
                      </select>
                   </td>
-                  <td></td>
-                  <td style="text-align:center"><input type="checkbox" id="opt_default" rel="default" class="checkbox data"></td>
-                  <td style="text-align:center"><input type="checkbox" id="opt_negative" rel="negative" class="checkbox data"></td>
-                  <td><input type="text" id="opt_price" rel="price" class="textbox number data"></td>
-                  <td style="text-align:center"><input type="checkbox" id="opt_absolute_price" rel="absolute_price" class="checkbox data"></td>
-                  <td><input type="text" id="opt_weight" rel="weight" class="textbox number data"></td>
-                  <td class="option_image" style="text-align:center">
+                  <td class="r-hide"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.default}"><input type="checkbox" id="opt_default" rel="default" class="checkbox data"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.negative}"><input type="checkbox" id="opt_negative" rel="negative" class="checkbox data"></td>
+                  <td class="r-field" data-label="{$LANG.common.price}"><input type="text" id="opt_price" rel="price" class="textbox number data"></td>
+                  <td style="text-align:center" class="r-toggle" data-label="{$LANG.catalogue.absolute_price}"><input type="checkbox" id="opt_absolute_price" rel="absolute_price" class="checkbox data"></td>
+                  <td class="r-field" data-label="{$LANG.common.weight}"><input type="text" id="opt_weight" rel="weight" class="textbox number data"></td>
+                  <td class="option_image r-field" style="text-align:center" data-label="{$LANG.filemanager.file_type_image}">
                      <input type="hidden" id="opt_image_id" rel="image_id" class="data" value="">
                      <i class="fa fa-picture-o choose_option_img_new" id="opt_image_chooser" title="{$LANG.filemanager.click_to_select}" style="cursor:pointer;font-size:24px;color:#888;"></i>
                      <img id="opt_image_preview" src="" alt="" style="display:none;max-width:60px;max-height:60px;cursor:pointer;" title="{$LANG.filemanager.click_to_select}">
                   </td>
-                  <td style="text-align:center"><a href="#" onclick="optionAdd('option_template', 'options_added'); return false;"><i class="fa fa-plus-circle" title="{$LANG.common.add}"></i></a></td>
+                  <td style="text-align:center" class="r-actions"><a href="#" onclick="optionAdd('option_template', 'options_added'); return false;"><i class="fa fa-plus-circle" title="{$LANG.common.add}"></i></a></td>
                </tr>
                <tr class="inline-source">
                   <td class="set_enabled"><input type="hidden" rel=""></td>
@@ -586,17 +586,17 @@
                   <td style="text-align:center"><a href="#" class="remove dynamic"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
                </tr>
                <tr id="option_template" class="dynamic">
-                  <td style="text-align:center" class="set_enabled"><input type="hidden" name="option_add[set_enabled][]" value="1" class="toggle" disabled="disabled"></td>
-                  <td style="text-align:center" class="matrix_include"><input type="hidden" name="option_add[matrix_include][]" value="0" class="toggle" disabled="disabled"></td>
-                  <td class="name"><input type="hidden" name="option_add[value][]" value="" disabled="disabled"></td>
-                  <td class="set_name">{$LANG.common.none}</td>
-                  <td class="default" align="center"><input type="checkbox" name="option_add[default][]" value="1" disabled="disabled"></td>
-                  <td class="negative" align="center"><input type="checkbox" name="option_add[negative][]" value="1" disabled="disabled"></td>
-                  <td class="price"><input type="hidden" name="option_add[price][]" value="" disabled="disabled"></td>
-                  <td class="absolute_price" align="center"><input type="checkbox" name="option_add[absolute_price][]" value="1" disabled="disabled"></td>
-                  <td class="weight"><input type="hidden" name="option_add[weight][]" value="" disabled="disabled"></td>
-                  <td class="image_id"><input type="hidden" name="option_add[image_id][]" value="" disabled="disabled"></td>
-                  <td style="text-align:center"><a href="#" class="remove" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
+                  <td style="text-align:center" class="set_enabled r-toggle" data-label="{$LANG.common.status}"><input type="hidden" name="option_add[set_enabled][]" value="1" class="toggle" disabled="disabled"></td>
+                  <td style="text-align:center" class="matrix_include r-toggle" data-label="{$LANG.catalogue.title_product_options_matrix}"><input type="hidden" name="option_add[matrix_include][]" value="0" class="toggle" disabled="disabled"></td>
+                  <td class="name r-title"><input type="hidden" name="option_add[value][]" value="" disabled="disabled"></td>
+                  <td class="set_name r-meta" data-label="{$LANG.catalogue.title_option_set}">{$LANG.common.none}</td>
+                  <td class="default r-toggle" align="center" data-label="{$LANG.common.default}"><input type="checkbox" name="option_add[default][]" value="1" disabled="disabled"></td>
+                  <td class="negative r-toggle" align="center" data-label="{$LANG.common.negative}"><input type="checkbox" name="option_add[negative][]" value="1" disabled="disabled"></td>
+                  <td class="price r-hide"><input type="hidden" name="option_add[price][]" value="" disabled="disabled"></td>
+                  <td class="absolute_price r-toggle" align="center" data-label="{$LANG.catalogue.absolute_price}"><input type="checkbox" name="option_add[absolute_price][]" value="1" disabled="disabled"></td>
+                  <td class="weight r-hide"><input type="hidden" name="option_add[weight][]" value="" disabled="disabled"></td>
+                  <td class="image_id r-hide"><input type="hidden" name="option_add[image_id][]" value="" disabled="disabled"></td>
+                  <td style="text-align:center" class="r-actions"><a href="#" class="remove" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
                </tr>
             </tfoot>
          </table>
@@ -634,7 +634,7 @@
       {/if}
       {if $OPTIONS_MATRIX}
       <h3>{$LANG.catalogue.title_product_options_matrix}</h3>
-      <table>
+      <table class="cc-sticky">
          <thead>
             <tr>
                <th>{$LANG.common.combination}</th>

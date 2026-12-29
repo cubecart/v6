@@ -29,7 +29,7 @@
          <input type="submit" class="submit mini_button" name="filter" value="{$LANG.common.go}">
          <a href="?_g=products&amp;node=reviews">{$LANG.common.reset}</a>
       </div>
-      <table width="100%">
+      <table width="100%" class="cc-rows">
          <thead>
             <tr>
                <th width="10">&nbsp;</th>
@@ -45,20 +45,20 @@
          <tbody>
             {foreach from=$REVIEWS item=review}
             <tr>
-               <td style="text-align:center"><input type="checkbox" class="all-reviews" id="multi_{$review.id}" name="delete[individual][{$review.id}]" value=""></td>
-               <td>
+               <td style="text-align:center" class="r-check"><input type="checkbox" class="all-reviews" id="multi_{$review.id}" name="delete[individual][{$review.id}]" value=""></td>
+               <td class="r-title">
                   <a href="{$review.edit}"><strong>{$review.title}</strong></a>
                   <div class="review-excerpt">{$review.review|truncate:120:"&hellip;"}</div>
                </td>
-               <td><a href="index.php?_a=product&amp;product_id={$review.product_id}" target="_blank">{$review.product.name}</a></td>
-               <td style="text-align:center;white-space:nowrap">{section name=i start=1 loop=6 step=1}<i class="fa {if $review.rating >= $smarty.section.i.index}fa-star{else}fa-star-o{/if}" style="color:#e88e22"></i>{/section}</td>
-               <td>
+               <td class="r-meta"><a href="index.php?_a=product&amp;product_id={$review.product_id}" target="_blank">{$review.product.name}</a></td>
+               <td style="text-align:center;white-space:nowrap" class="r-side">{section name=i start=1 loop=6 step=1}<i class="fa {if $review.rating >= $smarty.section.i.index}fa-star{else}fa-star-o{/if}" style="color:#e88e22"></i>{/section}</td>
+               <td class="r-meta r-line">
                   {$review.name}{if $review.anon=='1'} ({$LANG.catalogue.review_anon}){/if}
                   <div class="review-meta"><a href="mailto:{$review.email}">{$review.email}</a> &middot; {$review.ip_address}</div>
                </td>
-               <td nowrap="nowrap">{$review.date}</td>
-               <td style="text-align:center"><input type="hidden" class="toggle" name="approve[{$review.id}]" id="approve_{$review.id}" value="{$review.approved}"></td>
-               <td style="text-align:center" nowrap="nowrap">
+               <td nowrap="nowrap" class="r-meta">{$review.date}</td>
+               <td style="text-align:center" class="r-toggle" data-label="{$LANG.common.approved}"><input type="hidden" class="toggle" name="approve[{$review.id}]" id="approve_{$review.id}" value="{$review.approved}"></td>
+               <td style="text-align:center" nowrap="nowrap" class="r-actions">
                   <a href="{$review.edit}" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o"></i></a>
                   <a href="{$review.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash"></i></a>
                </td>

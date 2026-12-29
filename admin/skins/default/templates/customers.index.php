@@ -132,7 +132,7 @@
 	<h3>{$LANG.customer.title_groups}</h3>
 	<fieldset id="group-list">
 	  {if isset($CUSTOMER_GROUPS)}
-	  <table class="customer-groups-table">
+	  <table class="customer-groups-table cc-rows">
 		<thead>
 		  <tr>
 			<th>{$LANG.common.name}</th>
@@ -143,9 +143,9 @@
 		<tbody>
 		{foreach from=$CUSTOMER_GROUPS item=group}
 		  <tr>
-			<td><strong><span class="editable" name="group_edit[{$group.group_id}][name]">{$group.group_name}</span></strong></td>
-			<td><span class="editable customer-groups-table__desc" name="group_edit[{$group.group_id}][description]">{$group.group_description}</span></td>
-			<td  width="10" class="text-center"><a href="?_g=customers&group_delete={$group.group_id}&token={$SESSION_TOKEN}#customer-groups" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
+			<td class="r-title"><strong><span class="editable" name="group_edit[{$group.group_id}][name]">{$group.group_name}</span></strong></td>
+			<td class="r-meta r-line"><span class="editable customer-groups-table__desc" name="group_edit[{$group.group_id}][description]">{$group.group_description}</span></td>
+			<td  width="10" class="text-center r-actions"><a href="?_g=customers&group_delete={$group.group_id}&token={$SESSION_TOKEN}#customer-groups" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
 		  </tr>
 		{/foreach}
 		</tbody>
@@ -259,7 +259,7 @@
 	  <div class="address-book-header"><h3>{$LANG.address.address_book}</h3><a href="?_g=customers&action=edit&customer_id={$CUSTOMER.customer_id}&address_id=add#address" class="button">{$LANG.address.address_add}</a></div>
 	  <div id="address-list">
 		{if isset($ADDRESS_LIST)}
-		<table width="100%">
+		<table width="100%" class="cc-rows">
 		  <thead>
 			<tr>
 			  <td>{$LANG.common.description}</td>
@@ -275,14 +275,14 @@
 		  <tbody>
 			{foreach from=$ADDRESS_LIST item=address}
 			<tr>
-			  <td>{$address.description}</td>
-			  <td>{$address.first_name} {$address.last_name}{if !empty($address.company_name)} ({$address.company_name}){/if}</td>
-			  <td class="capitalize">{$address.line1}{if !empty($address.line2)}, {$address.line2}{/if}</td>
-			  <td>{$address.town}</td>
-			  <td>{$address.state_name}</td>
-			  <td class="uppercase">{$address.postcode}</td>
-			  <td>{$address.country_name}</td>
-			  <td style="text-align:center">
+			  <td class="r-title">{$address.description}</td>
+			  <td class="r-meta r-line">{$address.first_name} {$address.last_name}{if !empty($address.company_name)} ({$address.company_name}){/if}</td>
+			  <td class="capitalize r-meta">{$address.line1}{if !empty($address.line2)}, {$address.line2}{/if}</td>
+			  <td class="r-meta">{$address.town}</td>
+			  <td class="r-meta">{$address.state_name}</td>
+			  <td class="uppercase r-meta">{$address.postcode}</td>
+			  <td class="r-meta">{$address.country_name}</td>
+			  <td style="text-align:center" class="r-actions">
 				<a href="{$address.edit}#address" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
 				<a href="{$address.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>
 			  </td>

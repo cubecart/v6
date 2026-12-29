@@ -13,7 +13,7 @@
   {if isset($DISPLAY_EMAIL_LIST)}
   <div id="email_contents" class="tab_content">
 	<h3>{$LANG.email.title_contents}</h3>
-	<table>
+	<table class="cc-rows">
 	  <thead>
 		<tr>
 		  <td width="300">{$LANG.email.email_type}</td>
@@ -25,8 +25,8 @@
 	  <tbody>
 		{foreach from=$EMAIL_CONTENTS item=content name=email_loop}
 		<tr>
-		  <td><strong>{$content.type}</strong></td>
-		  <td style="text-align:center" class="language_list">
+		  <td class="r-title"><strong>{$content.type}</strong></td>
+		  <td style="text-align:center" class="language_list r-text">
 		  	{if isset($content.translations)}
 			{foreach from=$content.translations item=translation}
 			<a href="{$translation.edit}"><img src="language/flags/{$translation.language}.png" alt="{$translation.language}" class="flag"></a>
@@ -35,9 +35,9 @@
 			{$LANG.translate.trans_none}
 			{/if}
 		  </td>
-		  <td width="80" style="text-align:center"><input type="hidden" name="email_types[{$smarty.foreach.email_loop.index}]" value="{$content.content_type}"><input type="hidden" name="email_enabled[{$smarty.foreach.email_loop.index}]" id="email_enabled_{$smarty.foreach.email_loop.index}" value="{$content.enabled}" class="toggle"></td>
+		  <td width="80" style="text-align:center" class="r-toggle"><input type="hidden" name="email_types[{$smarty.foreach.email_loop.index}]" value="{$content.content_type}"><input type="hidden" name="email_enabled[{$smarty.foreach.email_loop.index}]" id="email_enabled_{$smarty.foreach.email_loop.index}" value="{$content.enabled}" class="toggle"></td>
 		  {if $CAN_TRANSLATE}
-		  <td width="30" align="center">
+		  <td width="30" align="center" class="r-actions">
 			{if $content.translate!==false}
 			<a href="{$content.translate}" title="{$LANG.translate.trans_add}"><i class="fa fa-plus-circle" title="{$LANG.translate.trans_add}"></i></a>
 			{/if}
@@ -55,7 +55,7 @@
 	<h3>{$LANG.email.title_templates}</h3>
 	  <fieldset>
 	  {if isset($EMAIL_TEMPLATES)}
-	  <table width="70%">
+	  <table width="70%" class="cc-rows">
 	  	<thead>
 			<tr>
 				<th width="20" nowrap="nowrap">{$LANG.email.template_default_emails}</th>
@@ -66,18 +66,18 @@
 		</thead>
 		<tbody>
 			{foreach from=$EMAIL_TEMPLATES item=template}
-			<tr>
-				<td style="text-align:center">
+			<tr class="r-split">
+				<td style="text-align:center" class="r-toggle r-label">
 					<input type="radio" name="template_default" id="template_default_{$template.template_id}" value="{$template.template_id}"{if $template.template_default==1} checked="checked"{/if}>
 				</td>
-				<td style="text-align:center">
+				<td style="text-align:center" class="r-toggle r-label">
 					<input type="radio" name="newsletter_default" id="newsletter_default_{$template.template_id}" value="{$template.template_id}"{if $template.newsletter_default==1} checked="checked"{/if}>
 				</td>
-				<td><a href="{$template.edit}">{$template.title}</a>{if $template.managed} <span class="email-field-help">{$LANG.email.design_title}</span>{/if}</td>
-				<td width="10"><a href="#" class="preview-template" data-template-id="{$template.template_id}" data-template-title="{$template.title}" title="{$LANG.common.preview}"><i class="fa fa-search"></i></a></td>
-				<td width="10"><a href="{$template.clone}"><i class="fa fa-files-o" title="{$LANG.common.clone}"></i></a></td>
-				<td width="10"><a href="{$template.edit}" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a></td>
-				<td width="10"><a href="{$template.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
+				<td class="r-title"><a href="{$template.edit}">{$template.title}</a>{if $template.managed} <span class="email-field-help">{$LANG.email.design_title}</span>{/if}</td>
+				<td width="10" class="r-actions"><a href="#" class="preview-template" data-template-id="{$template.template_id}" data-template-title="{$template.title}" title="{$LANG.common.preview}"><i class="fa fa-search"></i></a></td>
+				<td width="10" class="r-actions"><a href="{$template.clone}"><i class="fa fa-files-o" title="{$LANG.common.clone}"></i></a></td>
+				<td width="10" class="r-actions"><a href="{$template.edit}" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a></td>
+				<td width="10" class="r-actions"><a href="{$template.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
 			</tr>
 			{/foreach}
 		</tbody>
@@ -186,7 +186,7 @@
   <div id="macros" class="tab_content">
 	<h3>{$LANG.email.title_macros}</h3>
 	<p>{$LANG.email.important|escape:'htmlall'}</p>
-	<table>
+	<table class="cc-rows">
 		<thead>
 		  <tr>
 			<td>{$LANG.email.email_macro}</td>
@@ -197,9 +197,9 @@
 		<tbody>
 		  {foreach from=$CONTENT_MACROS item=macro}
 		  <tr>
-			<td>{if $macro.label}<span class="email-macro-name">{$macro.label}</span>{/if}</td>
-			<td><code>{$macro.name}</code></td>
-			<td>{$macro.description}</td>
+			<td class="r-title">{if $macro.label}<span class="email-macro-name">{$macro.label}</span>{/if}</td>
+			<td class="r-meta r-line"><code>{$macro.name}</code></td>
+			<td class="r-text">{$macro.description}</td>
 		  </tr>
 		  {/foreach}
 		</tbody>
@@ -256,7 +256,7 @@
   {if isset($TEMPLATE_MACROS)}
   <div id="macros" class="tab_content">
 	<h3>{$LANG.email.title_macros}</h3>
-	<table>
+	<table class="cc-rows">
 		<thead>
 			<tr>
 				<td>{$LANG.email.email_macro}</td>
@@ -267,9 +267,9 @@
 		<tbody>
 		  {foreach from=$TEMPLATE_MACROS item=macro}
 		  <tr>
-			<td>{$macro.name}</td>
-			<td>{$macro.description}</td>
-			<td style="text-align:center">{$macro.required}</td>
+			<td class="r-title">{$macro.name}</td>
+			<td class="r-text">{$macro.description}</td>
+			<td style="text-align:center" class="r-meta r-label">{$macro.required}</td>
 		  </tr>
 		  {/foreach}
 		</tbody>

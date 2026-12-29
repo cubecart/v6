@@ -13,7 +13,7 @@
    <form action="{$VAL_SELF}" method="post">
       <div id="groups" class="tab_content">
          <h3>{$LANG.catalogue.title_option_groups}</h3>
-         <table>
+         <table class="cc-rows">
             <thead>
                <tr>
                   <td width="20">{$LANG.common.arrange}</td>
@@ -27,18 +27,18 @@
             <tbody class="reorder-list" data-order-field="group_order">
                {foreach from=$GROUPS item=group}
                <tr style="white-space: nowrap;" data-id="{$group.id}">
-                  <td style="text-align:center"><a href="#" class="handle"><i class="fa fa-sort" title="{$LANG.ui.drag_reorder}"></i></a></td>
-                  <td style="text-align:center">
+                  <td style="text-align:center" class="r-check"><a href="#" class="handle"><i class="fa fa-sort" title="{$LANG.ui.drag_reorder}"></i></a></td>
+                  <td style="text-align:center" class="r-field" data-label="{$LANG.common.required}">
                      <select name="edit_group[{$group.id}][option_required]" id="status_{$group.id}" data-original="{$group.required}" class="textbox post-if-changed" title="{$LANG.common.required}">
                         <option value="0"{if $group.required == 0} selected="selected"{/if}>{$LANG.common.no}</option>
                         <option value="1"{if $group.required == 1} selected="selected"{/if}>{$LANG.common.yes}</option>
                         <option value="2"{if $group.required == 2} selected="selected"{/if}>{$LANG.catalogue.option_required_choose}</option>
                      </select>
                   </td>
-                  <td><span class="editable" name="edit_group[{$group.id}][option_name]">{$group.name}</span></td>
-                  <td><span class="editable select" name="edit_group[{$group.id}][option_type]">{$group.type_name}</span></td>
-                  <td><span class="editable" name="edit_group[{$group.id}][option_description]">{$group.description}</span></td>
-                  <td style="text-align:center"><a href="{$group.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
+                  <td class="r-title"><span class="editable" name="edit_group[{$group.id}][option_name]">{$group.name}</span></td>
+                  <td class="r-meta" data-label="{$LANG.catalogue.option_group_type}"><span class="editable select" name="edit_group[{$group.id}][option_type]">{$group.type_name}</span></td>
+                  <td class="r-meta r-line"><span class="editable" name="edit_group[{$group.id}][option_description]">{$group.description}</span></td>
+                  <td style="text-align:center" class="r-actions"><a href="{$group.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
                </tr>
                {foreachelse}
                <tr>

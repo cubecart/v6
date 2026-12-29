@@ -24,7 +24,7 @@
   </form>
   {if isset($ADMIN_ERROR_LOG)}
   <form action="{$VAL_SELF}#admin_error_log" method="post" enctype="multipart/form-data">
-    <table>
+    <table class="cc-rows">
       <thead>
         <tr>
           <td>&nbsp;</td>
@@ -37,11 +37,11 @@
       <tbody>
       {foreach from=$ADMIN_ERROR_LOG item=log}
         <tr class="errorlog-row" data-log-id="{$log.log_id}" data-message="{$log.message|escape:'html'}" data-severity="{$log.severity}" data-time="{$log.time}" data-first="{$log.first_time}" data-occurrences="{$log.occurrences}">
-          <td><input type="checkbox" name="adminread[]" value="{$log.log_id}" class="error"></td>
-          <td><span class="errorlog-badge errorlog-badge--{$log.severity_class}">{$log.severity}</span></td>
-          <td {$log.style}>{$log.time}</td>
-          <td {$log.style} class="errorlog-msg">{$log.message|truncate:160|escape}</td>
-          <td class="text-center"><span class="errorlog-occurrences">{$log.occurrences}</span></td>
+          <td class="r-check"><input type="checkbox" name="adminread[]" value="{$log.log_id}" class="error"></td>
+          <td class="r-status r-plain"><span class="errorlog-badge errorlog-badge--{$log.severity_class}">{$log.severity}</span></td>
+          <td {$log.style} class="r-meta">{$log.time}</td>
+          <td {$log.style} class="errorlog-msg r-text">{$log.message|truncate:160|escape}</td>
+          <td class="text-center r-side"><span class="errorlog-occurrences">{$log.occurrences}</span></td>
         </tr>
       {/foreach}
       </tbody>
@@ -85,7 +85,7 @@
   </form>
   {if isset($SYSTEM_ERROR_LOG)}
   <form action="{$VAL_SELF}#system_error_log" method="post" enctype="multipart/form-data">
-    <table>
+    <table class="cc-rows">
       <thead>
         <tr>
           <td>&nbsp;</td>
@@ -98,11 +98,11 @@
       <tbody>
       {foreach from=$SYSTEM_ERROR_LOG item=syslog}
         <tr class="errorlog-row" data-log-id="{$syslog.log_id}" data-message="{$syslog.message|escape:'html'}" data-url="{$syslog.url|escape:'html'}" data-backtrace="{$syslog.backtrace|escape:'html'}" data-severity="{$syslog.severity}" data-time="{$syslog.time}" data-first="{$syslog.first_time}" data-occurrences="{$syslog.occurrences}">
-          <td><input type="checkbox" name="systemread[]" value="{$syslog.log_id}" class="systemerror"></td>
-          <td><span class="errorlog-badge errorlog-badge--{$syslog.severity_class}">{$syslog.severity}</span></td>
-          <td {$syslog.style}>{$syslog.time}</td>
-          <td {$syslog.style} class="errorlog-msg">{$syslog.message|truncate:160|escape}</td>
-          <td class="text-center"><span class="errorlog-occurrences">{$syslog.occurrences}</span></td>
+          <td class="r-check"><input type="checkbox" name="systemread[]" value="{$syslog.log_id}" class="systemerror"></td>
+          <td class="r-status r-plain"><span class="errorlog-badge errorlog-badge--{$syslog.severity_class}">{$syslog.severity}</span></td>
+          <td {$syslog.style} class="r-meta">{$syslog.time}</td>
+          <td {$syslog.style} class="errorlog-msg r-text">{$syslog.message|truncate:160|escape}</td>
+          <td class="text-center r-side"><span class="errorlog-occurrences">{$syslog.occurrences}</span></td>
         </tr>
       {/foreach}
       </tbody>

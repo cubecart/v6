@@ -18,7 +18,7 @@
       {else}
       <h3>{$LANG.catalogue.title_bulk_prices}</h3>
       <fieldset>
-         <table class="bulk-price">
+         <table class="bulk-price cc-rows">
             <thead>
                <tr>
                   <th id="th_target">{$LANG.common.apply}</th>
@@ -30,30 +30,30 @@
             </thead>
             <tbody>
                <tr>
-                  <td>
+                  <td class="r-field r-wide r-label">
                      <select name="price[what]" id="bulk_price_target" class="textbox" size="2">
                         <option value="products">{$LANG.catalogue.update_checked_products}</option>
                         <option value="categories">{$LANG.catalogue.update_checked_categories}</option>
                      </select>
                   </td>
-                  <td>
+                  <td class="r-field r-wide r-label">
                      <select name="price[method]" id="bulk_price_method" class="textbox" size="2" disabled>
                         <option value="fixed">{$LANG.catalogue.update_by_amount|strtolower}</option>
                         <option value="percent">{$LANG.catalogue.update_by_percent|strtolower}</option>
                      </select>
                   </td>
-                  <td>
+                  <td class="r-field r-wide r-label">
                      <select name="price[action]" id="bulk_price_action" class="textbox" size="3" disabled>
                         <option value="0">{$LANG.common.subtract|strtolower}</option>
                         <option value="1">{$LANG.common.add|strtolower}</option>
                         <option value="2">{$LANG.common.set_to|strtolower}</option>
                      </select>
                   </td>
-                  <td>
+                  <td class="r-field r-wide r-label">
                      <input type="text" name="price[value]" id="bulk_price_value" value="" class="textbox number" disabled>
                      <span id="bulk_price_percent_symbol">&percnt;</span>
                   </td>
-                  <td>
+                  <td class="r-field r-wide r-label">
                      <select name="price[field][]" id="bulk_price_field" class="textbox" multiple size="6" disabled>
                         <option value="all">{$LANG.common.all}</option>
                         <option value="price">{$LANG.common.price_standard}</option>

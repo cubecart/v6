@@ -82,7 +82,7 @@
          {/if}
       </fieldset>
 
-      <table class="redirect-list">
+      <table class="redirect-list cc-rows">
          <thead>
             <tr>
                <th>{$LANG.form.action}</th>
@@ -98,9 +98,9 @@
          <tbody>
             {foreach from=$REDIRECTS item=redirect}
             <tr>
-               <td style="text-align:center"><a href="?_g=settings&node=redirects&delete={$redirect.id}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></td>
-               <td style="text-align:center">{$redirect.redirect}</td>
-               <td>
+               <td style="text-align:center" class="r-actions"><a href="?_g=settings&node=redirects&delete={$redirect.id}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></td>
+               <td style="text-align:center" class="r-side">{$redirect.redirect}</td>
+               <td class="r-meta">
                {if $redirect.type=='prod'}
                   {$LANG.common.product}
                {elseif $redirect.type=='cat'}
@@ -121,16 +121,16 @@
                   {$LANG.account.register}
                {/if}
                </td>
-               <td>{$redirect.display_path}</td>
-               <td style="text-align:center">
+               <td class="r-title">{$redirect.display_path}</td>
+               <td style="text-align:center" class="r-meta r-label">
                {if empty($redirect.item_id)}
                   -
                {else}
                   {$redirect.item_id}
                {/if}</td>
-               <td>{$redirect.display_destination}</td>
-               <td class="text-center">{if isset($redirect.hit_count)}{$redirect.hit_count|number_format}{else}0{/if}</td>
-               <td nowrap="nowrap">{if !empty($redirect.last_hit) && $redirect.last_hit != '0000-00-00 00:00:00'}{formatTime(strtotime($redirect.last_hit))}{else}&mdash;{/if}</td>
+               <td class="r-meta r-line r-label">{$redirect.display_destination}</td>
+               <td class="text-center r-meta r-label">{if isset($redirect.hit_count)}{$redirect.hit_count|number_format}{else}0{/if}</td>
+               <td nowrap="nowrap" class="r-meta r-label">{if !empty($redirect.last_hit) && $redirect.last_hit != '0000-00-00 00:00:00'}{formatTime(strtotime($redirect.last_hit))}{else}&mdash;{/if}</td>
             </tr>
             {foreachelse}
             <tr>
@@ -147,7 +147,7 @@
    <div id="missing_uris" class="tab_content">
       <h3>{$LANG.settings.missing_uris}</h3>
       <p>{$LANG.settings.404_desc}</p>
-      <table>
+      <table class="cc-rows">
          <thead>
             <tr>
                <th width="10">&nbsp;</th>
@@ -163,14 +163,14 @@
          <tbody>
             {foreach $MISSING item=m}
             <tr>
-               <td><input type="checkbox" name="missing_id[]" class="missing" value="{$m.id}"></td>
-               <td>{$m.id}</td>
-               <td>{$m.display_uri}</td>
-               <td style="text-align: center">{$m.hits}</td>
-               <td>{$m.updated}</td>
-               <td style="text-align: center" nowrap="nowrap">{if $m.done == '1'}<i class="fa fa-check-circle done_toggle" aria-hidden="true" data-id="{$m.id}" data-status="1" data-table="404_log"></i>{else}<i class="fa fa-times-circle done_toggle" aria-hidden="true" data-id="{$m.id}" data-status="0" data-table="404_log"></i>{/if}{if $m.warn == '1' && $m.done == '1'} <i class="fa fa-exclamation-triangle done_toggle" id="warn_{$m.id}" data-id="{$m.id}" data-status="warn" data-table="404_log" aria-hidden="true" title="{$LANG.common.remove}"></i>{/if}</td>
-               <td style="text-align: center"><a href="?_g=settings&node=redirects&ignore={$m.id}#missing_uris" class="confirm" title="{$LANG.notification.confirm_continue}"><i class="fa fa-ban" aria-hidden="true" title="{$LANG.common.ignore}"></i></a></td>
-               <td style="text-align: center"><a href="?_g=settings&node=redirects&from_uri={$m.display_uri|urlencode}#redirects" title="{$LANG.settings.add_redirect}"><i class="fa fa-plus-circle" aria-hidden="true"></i></a></td>
+               <td class="r-check"><input type="checkbox" name="missing_id[]" class="missing" value="{$m.id}"></td>
+               <td class="r-hide">{$m.id}</td>
+               <td class="r-title">{$m.display_uri}</td>
+               <td style="text-align: center" class="r-meta r-label">{$m.hits}</td>
+               <td class="r-meta r-label">{$m.updated}</td>
+               <td style="text-align: center" nowrap="nowrap" class="r-toggle r-label">{if $m.done == '1'}<i class="fa fa-check-circle done_toggle" aria-hidden="true" data-id="{$m.id}" data-status="1" data-table="404_log"></i>{else}<i class="fa fa-times-circle done_toggle" aria-hidden="true" data-id="{$m.id}" data-status="0" data-table="404_log"></i>{/if}{if $m.warn == '1' && $m.done == '1'} <i class="fa fa-exclamation-triangle done_toggle" id="warn_{$m.id}" data-id="{$m.id}" data-status="warn" data-table="404_log" aria-hidden="true" title="{$LANG.common.remove}"></i>{/if}</td>
+               <td style="text-align: center" class="r-actions"><a href="?_g=settings&node=redirects&ignore={$m.id}#missing_uris" class="confirm" title="{$LANG.notification.confirm_continue}"><i class="fa fa-ban" aria-hidden="true" title="{$LANG.common.ignore}"></i></a></td>
+               <td style="text-align: center" class="r-actions"><a href="?_g=settings&node=redirects&from_uri={$m.display_uri|urlencode}#redirects" title="{$LANG.settings.add_redirect}"><i class="fa fa-plus-circle" aria-hidden="true"></i></a></td>
             </tr>
             {foreachelse}
             <tr>
@@ -201,7 +201,7 @@
 
    <div id="ignored_uris" class="tab_content">
       <h3>{$LANG.settings.ignored_uris}</h3>
-      <table>
+      <table class="cc-rows">
          <thead>
             <tr>
                <th>ID</th>
@@ -213,10 +213,10 @@
          <tbody>
             {foreach $IGNORED item=i}
             <tr>
-               <td>{$i.id}</td>
-               <td>{$i.display_uri}</td>
-               <td style="text-align: center">{$i.hits}</td>
-               <td style="text-align: center"><a href="?_g=settings&node=redirects&remove_ignore={$i.id}#ignored_uris"><i class="fa fa-trash" aria-hidden="true" title="{$LANG.common.remove}"></i></a></td>
+               <td class="r-hide">{$i.id}</td>
+               <td class="r-title">{$i.display_uri}</td>
+               <td style="text-align: center" class="r-meta r-label">{$i.hits}</td>
+               <td style="text-align: center" class="r-actions"><a href="?_g=settings&node=redirects&remove_ignore={$i.id}#ignored_uris"><i class="fa fa-trash" aria-hidden="true" title="{$LANG.common.remove}"></i></a></td>
             </tr>
             {foreachelse}
             <tr>

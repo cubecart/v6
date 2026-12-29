@@ -46,11 +46,11 @@
       </table>
       {if $ORDER_HISTORY}
       <h4 style="margin-top:1em">{$LANG.orders.title_order_status} {$LANG.common.log|default:'log'}</h4>
-      <table class="wd-detail-table">
+      <table class="wd-detail-table cc-rows">
          <thead><tr><th>{$LANG.common.status}</th><th>{$LANG.basket.order_date}</th><th>{$LANG.common.by|default:'By'}</th></tr></thead>
          <tbody>
          {foreach from=$ORDER_HISTORY item=h}
-            <tr><td>{$h.status_text}</td><td>{$h.updated_human}</td><td>{$h.initiator}</td></tr>
+            <tr><td class="r-title">{$h.status_text}</td><td class="r-meta">{$h.updated_human}</td><td class="r-meta">{$h.initiator}</td></tr>
          {/foreach}
          </tbody>
       </table>

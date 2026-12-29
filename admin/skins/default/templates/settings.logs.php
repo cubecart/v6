@@ -12,7 +12,7 @@
 {if isset($ADMIN_LOGS)}
 <div id="logs_admin" class="tab_content">
   <h3>{$LANG.settings.title_logs_access_admin}</h3>
-  <table>
+  <table class="cc-rows">
 	<thead>
 	  <tr>
 		<td nowrap="nowrap">{$THEAD_ADMIN.username}</td>
@@ -24,10 +24,10 @@
 	<tbody>
 	{foreach from=$ADMIN_LOGS item=log}
 	  <tr>
-		<td>{$log.username}</td>
-		<td>{$log.date}</td>
-		<td><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
-		<td class="text-center">{if $log.success eq 'Y'}<i class="fa fa-check-circle log-success-yes" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times-circle log-success-no" title="{$LANG.common.no}"></i>{/if}</td>
+		<td class="r-title">{$log.username}</td>
+		<td class="r-meta">{$log.date}</td>
+		<td class="r-meta"><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
+		<td class="text-center r-side">{if $log.success eq 'Y'}<i class="fa fa-check-circle log-success-yes" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times-circle log-success-no" title="{$LANG.common.no}"></i>{/if}</td>
 	  </tr>
 	{/foreach}
 	</tbody>
@@ -40,7 +40,7 @@
 <div id="logs_activity" class="tab_content">
   <div class="right"><a href="?_g=maintenance&clearLogs=true&redir=adminlogs" class="button delete" title="{$LANG.notification.confirm_continue}">{$LANG.maintain.clear_log}</a></div>
   <h3>{$LANG.settings.title_logs_activity_admin}</h3>
-  <table>
+  <table class="cc-rows">
 	<thead>
 	  <tr>
 		<td>{$THEAD_ACTIVITY.username}</td>
@@ -54,16 +54,16 @@
 	<tbody>
 	{foreach from=$ADMIN_ACTIVITY item=log}
 	  <tr>
-		<td>{$log.admin.username}</td>
-		<td>{$log.admin.name}</td>
-		<td>{$log.description}</td>
-		<td>
+		<td class="r-meta">{$log.admin.username}</td>
+		<td class="r-meta">{$log.admin.name}</td>
+		<td class="r-title">{$log.description}</td>
+		<td class="r-meta r-line">
 		{if !empty($log.item_name)}
 		<a href="{$log.item_link}">{$log.item_name}</a>
 		{/if}
 		</td>
-		<td class="text-center">{$log.date}</td>
-		<td><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
+		<td class="text-center r-meta">{$log.date}</td>
+		<td class="r-meta"><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
 	  </tr>
 	{/foreach}
 	</tbody>
@@ -75,7 +75,7 @@
 {if isset($CUSTOMER_ACTIVITY)}
 <div id="logs_customer" class="tab_content">
   <h3>{$LANG.settings.title_logs_access_customer}</h3>
-  <table>
+  <table class="cc-rows">
 	<thead>
 	  <tr>
 		<td nowrap="nowrap">{$THEAD_CUSTOMER.username}</td>
@@ -87,10 +87,10 @@
 	<tbody>
 	  {foreach from=$CUSTOMER_ACTIVITY item=log}
 	  <tr>
-		<td>{$log.username}</td>
-		<td>{$log.date}</td>
-		<td><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
-		<td class="text-center">{if $log.success eq 'Y'}<i class="fa fa-check-circle log-success-yes" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times-circle log-success-no" title="{$LANG.common.no}"></i>{/if}</td>
+		<td class="r-title">{$log.username}</td>
+		<td class="r-meta">{$log.date}</td>
+		<td class="r-meta"><a href="http://whois.domaintools.com/{$log.ip_address}" target="_blank">{$log.ip_address}</a></td>
+		<td class="text-center r-side">{if $log.success eq 'Y'}<i class="fa fa-check-circle log-success-yes" title="{$LANG.common.yes}"></i>{else}<i class="fa fa-times-circle log-success-no" title="{$LANG.common.no}"></i>{/if}</td>
 	  </tr>
 	  {/foreach}
 	</tbody>

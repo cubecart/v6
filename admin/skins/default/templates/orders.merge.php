@@ -22,7 +22,7 @@
 	</fieldset>
 
 	<fieldset><legend>{$LANG.orders.merge_from_orders}</legend>
-	  <table width="100%" class="merge-orders">
+	  <table width="100%" class="merge-orders cc-rows">
 		<thead>
 		  <tr>
 			<td>{$LANG.orders.order_number}</td>
@@ -35,11 +35,11 @@
 		<tbody>
 		  {foreach from=$MERGE_FROM item=order}
 		  <tr>
-			<td><a href="{$order.edit}">{$order.number}</a></td>
-			<td>{$order.date}</td>
-			<td style="text-align:center">{$order.items}</td>
-			<td style="text-align:right">{$order.shipping}</td>
-			<td style="text-align:right">{$order.total}</td>
+			<td class="r-title"><a href="{$order.edit}">{$order.number}</a></td>
+			<td class="r-meta">{$order.date}</td>
+			<td style="text-align:center" class="r-meta" data-label="{$LANG.orders.merge_products}">{$order.items}</td>
+			<td style="text-align:right" class="r-meta" data-label="{$LANG.basket.shipping}">{$order.shipping}</td>
+			<td style="text-align:right" class="r-side">{$order.total}</td>
 		  </tr>
 		  {/foreach}
 		</tbody>
@@ -104,7 +104,7 @@
 
 	{if $MERGE_CAN_CHOOSE}
 	<fieldset><legend>{$LANG.orders.merge_choose}</legend>
-	  <table width="100%" class="merge-orders">
+	  <table width="100%" class="merge-orders cc-rows">
 		<thead>
 		  <tr>
 			<td width="60" style="text-align:center">{$LANG.orders.merge_tick}</td>
@@ -120,14 +120,14 @@
 		<tbody>
 		  {foreach from=$MERGE_ROWS item=order}
 		  <tr>
-			<td style="text-align:center"><input type="checkbox" name="merge[orders][]" id="merge_order_{$order.id}" value="{$order.id}"{if $order.ticked} checked="checked"{/if}></td>
-			<td style="text-align:center"><input type="radio" name="merge[keep]" id="merge_keep_{$order.id}" value="{$order.id}"{if $order.keep} checked="checked"{/if}></td>
-			<td><label for="merge_order_{$order.id}"><a href="{$order.edit}">{$order.number}</a></label></td>
-			<td>{$order.date}</td>
-			<td>{$order.delivery}</td>
-			<td style="text-align:center">{$order.items}</td>
-			<td style="text-align:right">{$order.shipping}</td>
-			<td style="text-align:right">{$order.total}</td>
+			<td style="text-align:center" class="r-check"><input type="checkbox" name="merge[orders][]" id="merge_order_{$order.id}" value="{$order.id}"{if $order.ticked} checked="checked"{/if}></td>
+			<td style="text-align:center" class="r-toggle" data-label="{$LANG.orders.merge_keep}"><input type="radio" name="merge[keep]" id="merge_keep_{$order.id}" value="{$order.id}"{if $order.keep} checked="checked"{/if}></td>
+			<td class="r-title"><label for="merge_order_{$order.id}"><a href="{$order.edit}">{$order.number}</a></label></td>
+			<td class="r-meta">{$order.date}</td>
+			<td class="r-meta r-line">{$order.delivery}</td>
+			<td style="text-align:center" class="r-meta" data-label="{$LANG.orders.merge_products}">{$order.items}</td>
+			<td style="text-align:right" class="r-meta" data-label="{$LANG.basket.shipping}">{$order.shipping}</td>
+			<td style="text-align:right" class="r-side">{$order.total}</td>
 		  </tr>
 		  {/foreach}
 		</tbody>

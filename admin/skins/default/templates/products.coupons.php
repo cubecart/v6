@@ -19,7 +19,7 @@
 	  <input type="submit" name="coupon_filter_submit" value="{$LANG.common.search}" class="tiny">
 	  {if $FILTER.coupons}<a href="?_g=products&amp;node=coupons&amp;reset_filter=coupons">{$LANG.common.reset}</a>{/if}
 	</p>
-	<table>
+	<table class="cc-rows">
 	  <thead>
 		<tr>
 		  <td>{$THEAD_COUPON.status}</td>
@@ -34,13 +34,13 @@
 	  <tbody>
 		{foreach from=$COUPONS item=coupon}
 		<tr>
-		  <td style="text-align:center"><input type="hidden" id="status_{$coupon.coupon_id}" name="status[{$coupon.coupon_id}]" value="{$coupon.status}" class="toggle"></td>
-		  <td><a href="{$coupon.link_edit}" class="edit" title="{$LANG.common.edit}">{$coupon.code}</a></td>
-		  <td>{$coupon.value}</td>
-		  <td>{$coupon.starts}</td>
-		  <td>{$coupon.expires}</td>
-		  <td style="text-align:center">{$coupon.count} / {$coupon.allowed_uses}</td>
-		  <td>
+		  <td style="text-align:center" class="r-toggle"><input type="hidden" id="status_{$coupon.coupon_id}" name="status[{$coupon.coupon_id}]" value="{$coupon.status}" class="toggle"></td>
+		  <td class="r-title"><a href="{$coupon.link_edit}" class="edit" title="{$LANG.common.edit}">{$coupon.code}</a></td>
+		  <td class="r-side">{$coupon.value}</td>
+		  <td class="r-meta" data-label="{$LANG.catalogue.title_coupon_starts}">{$coupon.starts}</td>
+		  <td class="r-meta" data-label="{$LANG.catalogue.title_coupon_expires}">{$coupon.expires}</td>
+		  <td style="text-align:center" class="r-meta" data-label="{$LANG.catalogue.title_coupon_count}">{$coupon.count} / {$coupon.allowed_uses}</td>
+		  <td class="r-actions">
 			<a href="{$coupon.link_edit}" class="edit" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
 			<a href="{$coupon.link_delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>
 		  </td>
@@ -64,7 +64,7 @@
 	  <input type="submit" name="coupon_filter_submit" value="{$LANG.common.search}" class="tiny">
 	  {if $FILTER.certificates}<a href="?_g=products&amp;node=coupons&amp;reset_filter=certificates">{$LANG.common.reset}</a>{/if}
 	</p>
-	<table>
+	<table class="cc-rows">
 	  <thead>
 		<tr>
 		  <td>{$THEAD_CERTIFICATE.status}</td>
@@ -79,12 +79,12 @@
 		{if isset($CERTIFICATES)}
 		{foreach from=$CERTIFICATES item=certificate}
 		<tr>
-		  <td style="text-align:center"><input type="hidden" id="status_{$certificate.coupon_id}" name="status[{$certificate.coupon_id}]" value="{$certificate.status}" class="toggle"></td>
-		  <td><a href="{$certificate.link_edit}" class="edit" title="{$LANG.common.edit}">{$certificate.code}</a></td>
-		  <td>{$certificate.value}</td>
-		  <td>{$certificate.expires}</td>
-		  <td><a href="?_g=orders&action=edit&order_id={$certificate.cart_order_id}">{$certificate.display_oid}</a></td>
-		  <td>
+		  <td style="text-align:center" class="r-toggle"><input type="hidden" id="status_{$certificate.coupon_id}" name="status[{$certificate.coupon_id}]" value="{$certificate.status}" class="toggle"></td>
+		  <td class="r-title"><a href="{$certificate.link_edit}" class="edit" title="{$LANG.common.edit}">{$certificate.code}</a></td>
+		  <td class="r-side">{$certificate.value}</td>
+		  <td class="r-meta" data-label="{$LANG.catalogue.title_coupon_expires}">{$certificate.expires}</td>
+		  <td class="r-meta" data-label="{$LANG.orders.order_number}"><a href="?_g=orders&action=edit&order_id={$certificate.cart_order_id}">{$certificate.display_oid}</a></td>
+		  <td class="r-actions">
 			<a href="{$certificate.link_edit}" class="edit" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
 			<a href="{$certificate.link_delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>
 		  </td>

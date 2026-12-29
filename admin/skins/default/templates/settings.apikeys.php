@@ -101,7 +101,7 @@
   <p>Base URL: <code>{$API_URL}</code></p>
 
   {if $API_KEYS}
-  <table class="list">
+  <table class="list cc-rows">
     <thead>
       <tr>
         <th>Label</th>
@@ -117,14 +117,14 @@
     <tbody>
     {foreach from=$API_KEYS item=key}
       <tr>
-        <td>{$key.label|default:'(no label)'}</td>
-        <td><code>{$key.masked_key}</code></td>
-        <td>{$key.admin_name}</td>
-        <td>{if $key.status}<span style="color:green;">Active</span>{else}<span style="color:red;">Disabled</span>{/if}</td>
-        <td>{$key.last_used_date}</td>
-        <td>{$key.created_date}</td>
-        <td>{$key.expires_date}</td>
-        <td>
+        <td class="r-title">{$key.label|default:'(no label)'}</td>
+        <td class="r-meta r-line"><code>{$key.masked_key}</code></td>
+        <td class="r-meta">{$key.admin_name}</td>
+        <td class="r-status">{if $key.status}<span style="color:green;">Active</span>{else}<span style="color:red;">Disabled</span>{/if}</td>
+        <td class="r-meta r-label">{$key.last_used_date}</td>
+        <td class="r-meta r-label">{$key.created_date}</td>
+        <td class="r-meta r-label">{$key.expires_date}</td>
+        <td class="r-actions">
           {if $key.can_manage}
           <a href="?_g=settings&node=apikeys&action=edit&key_id={$key.key_id}" class="edit" title="Edit"><i class="fa fa-pencil-square-o" title="Edit"></i></a>
           <a href="?_g=settings&node=apikeys&regenerate_key={$key.key_id}" title="Regenerate" onclick="return confirm('Regenerate this API key? The old key will stop working immediately.');"><i class="fa fa-refresh" title="Regenerate"></i></a>
@@ -160,7 +160,7 @@
       </fieldset>
     </form>
     {if isset($API_LOG)}
-    <table>
+    <table class="cc-rows">
       <thead>
         <tr>
           <th>{$LOG_THEAD.date}</th>
@@ -175,13 +175,13 @@
       <tbody>
         {foreach from=$API_LOG item=entry}
         <tr>
-          <td>{$entry.date}</td>
-          <td><code>{$entry.method}</code></td>
-          <td><code>{$entry.endpoint}</code></td>
-          <td>{if $entry.status_code < 400}<span style="color:green;">{$entry.status_code}</span>{elseif $entry.status_code < 500}<span style="color:orange;">{$entry.status_code}</span>{else}<span style="color:red;">{$entry.status_code}</span>{/if}</td>
-          <td>{$entry.key_label}</td>
-          <td>{$entry.ip_address}</td>
-          <td>{$entry.response_ms}</td>
+          <td class="r-meta">{$entry.date}</td>
+          <td class="r-meta"><code>{$entry.method}</code></td>
+          <td class="r-title"><code>{$entry.endpoint}</code></td>
+          <td class="r-side">{if $entry.status_code < 400}<span style="color:green;">{$entry.status_code}</span>{elseif $entry.status_code < 500}<span style="color:orange;">{$entry.status_code}</span>{else}<span style="color:red;">{$entry.status_code}</span>{/if}</td>
+          <td class="r-meta r-label">{$entry.key_label}</td>
+          <td class="r-meta">{$entry.ip_address}</td>
+          <td class="r-meta r-label">{$entry.response_ms}</td>
         </tr>
         {/foreach}
       </tbody>

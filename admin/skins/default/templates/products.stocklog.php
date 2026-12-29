@@ -33,7 +33,7 @@
 </form>
 
 {if isset($STOCK_LOG)}
-<table class="stocklog">
+<table class="stocklog cc-rows">
   <thead>
     <tr>
       <td width="150">{$LANG.common.date}</td>
@@ -48,8 +48,8 @@
   <tbody>
   {foreach from=$STOCK_LOG item=entry}
     <tr>
-      <td class="stocklog-time">{$entry.time}</td>
-      <td>
+      <td class="stocklog-time r-meta">{$entry.time}</td>
+      <td class="r-title">
         {if $entry.product_gone}
         <span class="stocklog-gone">{$entry.product_name|escape:'html'}</span>
         {else}
@@ -58,11 +58,11 @@
         {/if}
         {if $entry.variant}<br><small class="stocklog-variant">{$entry.variant|escape:'html'}</small>{/if}
       </td>
-      <td class="text-center"><span class="stocklog-change stocklog-change--{$entry.change_class}">{$entry.change}</span></td>
-      <td class="text-center">{$entry.stock_after}</td>
-      <td><span class="errorlog-badge errorlog-badge--gray">{$entry.source_label}</span></td>
-      <td>{if $entry.cart_order_id}<a href="?_g=orders&amp;action=edit&amp;order_id={$entry.cart_order_id|escape:'url'}">{$entry.cart_order_id|escape:'html'}</a>{else}&mdash;{/if}</td>
-      <td class="stocklog-note">
+      <td class="text-center r-side"><span class="stocklog-change stocklog-change--{$entry.change_class}">{$entry.change}</span></td>
+      <td class="text-center r-meta" data-label="{$LANG.catalogue.stock_log_after}">{$entry.stock_after}</td>
+      <td class="r-meta"><span class="errorlog-badge errorlog-badge--gray">{$entry.source_label}</span></td>
+      <td class="r-meta" data-label="{$LANG.common.order_id}">{if $entry.cart_order_id}<a href="?_g=orders&amp;action=edit&amp;order_id={$entry.cart_order_id|escape:'url'}">{$entry.cart_order_id|escape:'html'}</a>{else}&mdash;{/if}</td>
+      <td class="stocklog-note r-text">
         {$entry.note|escape:'html'}
         {if $entry.admin}<br><small>{$entry.admin|escape:'html'}</small>{/if}
       </td>

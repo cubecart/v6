@@ -472,7 +472,7 @@
                {if isset($PRODUCTS)}
                {foreach from=$PRODUCTS item=product}
                <tr class="update-subtotal" data-cc-row data-cc-row-kind="line">
-                  <td>
+                  <td data-label="{$LANG.common.quantity}">
                      <input type="hidden" name="inv[{$product.id}][id]" class="saved" value="{$product.id}">
                      <input type="text" name="inv[{$product.id}][quantity]" class="textbox number quantity" data-cc-field="qty" data-cc-field-numeric value="{$product.quantity}">
                      {if $product.product_id>0}
@@ -483,10 +483,10 @@
                      <span style="display:inline-block;width:98%;" class="editable" name="inv[{$product.id}][name]">{$product.name}</span>
                      {include file='templates/element.product_options.php'}
                   </td>
-                  <td style="text-align:right">
+                  <td style="text-align:right" data-label="{$LANG.common.price_unit}">
                      <input type="text" name="inv[{$product.id}][price]" id="{$product.id}_price" class="textbox number-right lineprice" data-cc-field="price" data-cc-field-numeric original="{$product.line_price_less_options}" value="{$product.line}">
                   </td>
-                  <td style="text-align:right"><input type="text" name="inv[{$product.id}][line_price]" class="textbox number-right subtotal goods" data-cc-field="line" value="{$product.price_total}"></td>
+                  <td style="text-align:right" data-label="{$LANG.common.price}"><input type="text" name="inv[{$product.id}][line_price]" class="textbox number-right subtotal goods" data-cc-field="line" value="{$product.price_total}"></td>
                   <td style="text-align:center"><a href="#{$product.id}" class="remove" title="{$LANG.notification.confirm_delete}" name="inv_remove" rel="{$PRODUCT.id}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
                </tr>
                {/foreach}
@@ -494,20 +494,20 @@
             </tbody>
             <tfoot>
                <tr class="update-subtotal inline-add" data-cc-row data-cc-row-kind="staging">
-                  <td><input type="text" class="textbox number quantity" rel="product_quantity" original="1" value="1" data-cc-field="qty" data-cc-field-numeric></td>
+                  <td data-label="{$LANG.common.quantity}"><input type="text" class="textbox number quantity" rel="product_quantity" original="1" value="1" data-cc-field="qty" data-cc-field-numeric></td>
                   <td><input type="hidden" id="ajax_product_id" rel="product_id"><input type="text" id="ajax_name" placeholder="{$LANG.common.type_to_search}" class="textbox ajax not-empty" rel="product"></td>
-                  <td><input type="text" id="ajax_price" class="textbox number-right lineprice" rel="price" original="0.00" value="0.00" data-cc-field="price" data-cc-field-numeric></td>
-                  <td  align="right"><input type="text" rel="line_price" class="textbox number-right subtotal goods" original="0.00" value="0.00" data-cc-field="line"></td>
+                  <td data-label="{$LANG.common.price_unit}"><input type="text" id="ajax_price" class="textbox number-right lineprice" rel="price" original="0.00" value="0.00" data-cc-field="price" data-cc-field-numeric></td>
+                  <td  align="right" data-label="{$LANG.common.price}"><input type="text" rel="line_price" class="textbox number-right subtotal goods" original="0.00" value="0.00" data-cc-field="line"></td>
                   <td style="text-align:center" class="action"><a href="#" title="{$LANG.common.add}" class="add" target="inventory-list"><i class="fa fa-plus-circle" title="{$LANG.common.add}"></i></a></td>
                </tr>
                <!-- Source for inline adding -->
                <tr class="update-subtotal inline-source" name="inv_add" data-cc-row data-cc-row-kind="line">
-                  <td><input type="text" rel="product_quantity" original="1" value="1" class="textbox number quantity" data-cc-field="qty" data-cc-field-numeric></td>
+                  <td data-label="{$LANG.common.quantity}"><input type="text" rel="product_quantity" original="1" value="1" class="textbox number quantity" data-cc-field="qty" data-cc-field-numeric></td>
                   <td><input type="hidden" rel="product_id"><input type="hidden" rel="product"><span rel="product"></span> <span rel="product_options"></span></td>
-                  <td>
+                  <td data-label="{$LANG.common.price_unit}">
                      <input type="text" rel="price" original="0.00" class="textbox number-right lineprice" data-cc-field="price" data-cc-field-numeric>
                   </td>
-                  <td><input type="text" rel="line_price" original="0.00" class="textbox number-right subtotal goods" data-cc-field="line"></td>
+                  <td data-label="{$LANG.common.price}"><input type="text" rel="line_price" original="0.00" class="textbox number-right subtotal goods" data-cc-field="line"></td>
                   <td style="text-align:center" class="action"><a href="#" class="remove dynamic" title="{$LANG.common.decision_remove}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a></td>
                </tr>
                <tr>
@@ -614,7 +614,7 @@
       </div>
       <div id="order_history" class="tab_content">
          <h3>{$LANG.orders.title_order_history}</h3>
-         <table>
+         <table class="cc-rows">
             <thead>
                <tr>
                   <td width="150">{$LANG.common.status}</td>
@@ -626,9 +626,9 @@
                {if isset($LIST_HISTORY)}
                {foreach from=$LIST_HISTORY item=history}
                <tr>
-                  <td width="200">{$history.status}</td>
-                  <td>{$history.updated}</td>
-                  <td>{$history.initiator}</td>
+                  <td width="200" class="r-title">{$history.status}</td>
+                  <td class="r-meta">{$history.updated}</td>
+                  <td class="r-meta">{$history.initiator}</td>
                </tr>
                {/foreach}
                {/if}
@@ -638,7 +638,7 @@
       {if isset($DISPLAY_TRANSACTIONS)}
       <div id="order_transactions" class="tab_content">
          <h3>{$LANG.orders.title_transaction_logs}</h3>
-         <table>
+         <table class="cc-rows">
             <thead>
                <tr>
                   <td>{$LANG.orders.transaction_id}</td>
@@ -655,14 +655,14 @@
             <tbody>
                {foreach from=$TRANSACTIONS item=transaction}
                <tr>
-                  <td>{$transaction.trans_id}</td>
-                  <td style="text-align:center">{$transaction.status}</td>
-                  <td style="text-align:center">{$transaction.amount}</td>
-                  <td style="text-align:center">{$transaction.gateway}</td>
-                  <td style="text-align:center">{$transaction.time}</td>
-                  <td>{$transaction.notes}</td>
+                  <td class="r-title">{$transaction.trans_id}</td>
+                  <td style="text-align:center" class="r-status">{$transaction.status}</td>
+                  <td style="text-align:center" class="r-side">{$transaction.amount}</td>
+                  <td style="text-align:center" class="r-meta">{$transaction.gateway}</td>
+                  <td style="text-align:center" class="r-meta">{$transaction.time}</td>
+                  <td class="r-text">{$transaction.notes}</td>
                   {if isset($DISPLAY_ACTIONS)}
-                  <td style="text-align:center">
+                  <td style="text-align:center" class="r-actions">
                      {foreach from=$transaction.actions item=action}
                      <a href="{$action.url}" title="{$action.title}" class="delete"><img src="{$SKIN_VARS.admin_folder}/skins/{$SKIN_VARS.skin_folder}/images/{$action.icon}" alt="{$action.title}"></a>
                      {/foreach}

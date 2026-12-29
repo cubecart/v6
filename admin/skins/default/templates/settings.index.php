@@ -350,7 +350,7 @@
       {if isset($LOGOS)}
       <fieldset>
          <legend>{$LANG.settings.title_logo}</legend>
-         <table width="100%">
+         <table width="100%" class="cc-rows">
          <thead>
          <tr>
          <td>
@@ -364,14 +364,14 @@
          <tbody>
          {foreach from=$LOGOS item=logo}
          <tr>
-            <td>
+            <td class="r-toggle">
             <input type="hidden" name="logo[{$logo.logo_id}][status]" id="logo_{$logo.logo_id}_status" value="{$logo.status}" class="toggle">
             </td>
-            <td>
+            <td class="r-title">
 
             <a href="images/logos/{$logo.filename}" target="_blank" class="colorbox"><img src="images/logos/{$logo.filename}" alt="{$logo.filename}" height="50"></a>
             </td>
-            <td>
+            <td class="r-field r-wide r-label">
                <input type="hidden" class="default-style" value="{$logo.style}">
                <select id="logo_{$logo.logo_id}_skin" name="logo[{$logo.logo_id}][skin]" class="textbox select-skin">
                   <optgroup label="Skins">
@@ -390,7 +390,7 @@
                </select>
 
             </td>
-            <td>
+            <td class="r-actions">
 <a href="{$logo.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>
             </td>
          </tr>
@@ -608,7 +608,7 @@
       <p>{$LANG.settings.cron_desc}</p>
       <p><strong>{$LANG.settings.cron_url}:</strong> {$STORE_URL}/index.php?_g=cron&_m=run <span class="copy_text" style="float:none;opacity:1" data-copied="{$LANG.common.copied}" data-copy="{$LANG.common.click_copy}" data-value="{$STORE_URL}/index.php?_g=cron&_m=run"></span></p>
       <fieldset>
-         <table width="100%">
+         <table width="100%" class="cc-rows">
             <thead>
                <tr>
                   <th>{$LANG.settings.title_cron}</th>
@@ -621,17 +621,17 @@
             <tbody>
                {foreach from=$CRON_TASKS item=task}
                <tr>
-                  <td>{$task.label}</td>
-                  <td style="text-align:center"><input type="hidden" class="toggle" name="cron_tasks[{$task.id}][enabled]" id="cron_enabled_{$task.id}" value="{$task.enabled}"></td>
-                  <td>
+                  <td class="r-title">{$task.label}</td>
+                  <td style="text-align:center" class="r-toggle"><input type="hidden" class="toggle" name="cron_tasks[{$task.id}][enabled]" id="cron_enabled_{$task.id}" value="{$task.enabled}"></td>
+                  <td class="r-field r-wide r-label">
                      <select name="cron_tasks[{$task.id}][frequency]" class="textbox">
                         {foreach from=$CRON_FREQUENCIES key=secs item=flabel}
                         <option value="{$secs}"{if $task.frequency == $secs} selected="selected"{/if}>{$flabel}</option>
                         {/foreach}
                      </select>
                   </td>
-                  <td>{if $task.last_run}{$task.last_run}{else}{$LANG.common.never}{/if}</td>
-                  <td>{if $task.last_result}{$task.last_result}{else}&mdash;{/if}</td>
+                  <td class="r-meta r-label">{if $task.last_run}{$task.last_run}{else}{$LANG.common.never}{/if}</td>
+                  <td class="r-meta r-line r-label">{if $task.last_result}{$task.last_result}{else}&mdash;{/if}</td>
                </tr>
                {/foreach}
             </tbody>

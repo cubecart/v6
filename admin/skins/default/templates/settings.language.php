@@ -13,7 +13,7 @@
    {if isset($LANGUAGES)}
    <div id="lang_list" class="tab_content">
       <h3>{$LANG.translate.title_installed_languages}</h3>
-      <table>
+      <table class="cc-rows">
          <thead>
          <tr>
             <th>{$LANG.common.status}</th>
@@ -27,12 +27,12 @@
          <tbody>
          {foreach from=$LANGUAGES item=language}
          <tr>
-            <td style="text-align:center"><input type="checkbox" name="status[{$language.code}]" id="status_{$language.code}" value="1" class="check_lang"{if $language.status} checked="checked"{/if}></td>
-            <td style="text-align:center"><input type="radio" name="default_language" value="{$language.code}" class="check-default" rel="status_{$language.code}"{if $language.is_default} checked="checked"{/if}></td>
-            <td><a href="{$language.edit}">{$language.title}</a></td>
-            <td>{$language.version}{if $language.upgrade_available} &rarr; <strong>{$language.api_version}</strong>{/if}</td>
-            <td><input type="text" class="textbox" name="domain[{$language.code}]" style="max-width: 240px" placeholder="e.g. {$language.placeholder}" value="{$language.domain}"></td>
-            <td class="actions">
+            <td style="text-align:center" class="r-toggle r-label"><input type="checkbox" name="status[{$language.code}]" id="status_{$language.code}" value="1" class="check_lang"{if $language.status} checked="checked"{/if}></td>
+            <td style="text-align:center" class="r-toggle r-label"><input type="radio" name="default_language" value="{$language.code}" class="check-default" rel="status_{$language.code}"{if $language.is_default} checked="checked"{/if}></td>
+            <td class="r-title"><a href="{$language.edit}">{$language.title}</a></td>
+            <td class="r-meta r-label">{$language.version}{if $language.upgrade_available} &rarr; <strong>{$language.api_version}</strong>{/if}</td>
+            <td class="r-field r-wide r-label"><input type="text" class="textbox" name="domain[{$language.code}]" style="max-width: 240px" placeholder="e.g. {$language.placeholder}" value="{$language.domain}"></td>
+            <td class="actions r-actions">
                {if $language.upgrade_available}<a href="{$language.upgrade_url}" title="{$LANG.maintain.upgrade_now}"><i class="fa fa-arrow-up" title="{$LANG.maintain.upgrade_now}"></i></a>{/if}
                <a href="{$language.edit}" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
                {if !empty($language.revert_url)}<a href="{$language.revert_url}" class="confirm" title="{$language.revert_confirm|escape:'html'}"><i class="fa fa-undo" title="{$LANG.translate.revert_language}"></i></a>{/if}

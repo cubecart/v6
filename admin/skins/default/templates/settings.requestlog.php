@@ -31,7 +31,7 @@
       {if $FILTER_ACTIVE}<a href="?_g=settings&node=requestlog&reset_filter=1">{$LANG.common.reset}</a>{/if}
    </form>
    {if $REQUEST_LOG}
-   <table>
+   <table class="cc-rows">
       <thead>
          <tr>
             <th class="text-center">{$LANG.maintain.response_code}</th>
@@ -56,10 +56,10 @@
              data-response-headers="{$log.response_headers|escape:'html'}"
              data-result="{$log.result|escape:'html'}"
              data-error="{$log.error|escape:'html'}">
-            <td class="text-center"><span class="reqlog-status reqlog-status--{if $log.response_bucket}{$log.response_bucket}xx{else}unknown{/if}">{if $log.response_code}{$log.response_code}{else}&mdash;{/if}</span></td>
-            <td>{$log.time}</td>
-            <td class="reqlog-url">{$log.request_url|escape}</td>
-            <td class="text-center"><span class="reqlog-occurrences">{$log.occurrences}</span></td>
+            <td class="text-center r-status r-plain"><span class="reqlog-status reqlog-status--{if $log.response_bucket}{$log.response_bucket}xx{else}unknown{/if}">{if $log.response_code}{$log.response_code}{else}&mdash;{/if}</span></td>
+            <td class="r-meta">{$log.time}</td>
+            <td class="reqlog-url r-title">{$log.request_url|escape}</td>
+            <td class="text-center r-side"><span class="reqlog-occurrences">{$log.occurrences}</span></td>
          </tr>
       {/foreach}
       </tbody>

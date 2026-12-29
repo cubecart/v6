@@ -2311,18 +2311,138 @@ $(function() {
         strip.scrollLeft = Math.max(0, tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2);
     }
 
-    /* A table wider than the column it is in scrolls sideways in a box of its own */
+    /* A table wider than the column it is in scrolls sideways in a box of its own. On a screen
+       between a phone's and a desktop's, a list that can read as rows (class="cc-rows") does that
+       instead: on a phone it always does, and there the stylesheet needs no telling */
+    var between = window.matchMedia ? window.matchMedia('(min-width: 701px) and (max-width: 900px)') : null;
+    /* The columns a phone leaves out (r-hide) are the first to go on such a screen: the table may fit
+       without them. Their headings are marked to go with them. Only where every row leaves out the
+       same columns, so that the rest still line up */
+    function trimmable(table) {
+        var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1], rows = table.tBodies[0] ? table.tBodies[0].rows : [];
+        var hide = null, same = !!head && rows.length > 0;
+        $(rows).each(function () {
+            var mine = '', col = 0, spans = false;
+            $(this).children().each(function () {
+                if ((this.colSpan || 1) > 1) spans = true;
+                if (this.classList.contains('r-hide')) mine += col + ',';
+                col += this.colSpan || 1;
+            });
+            if (spans) return;
+            if (hide === null) hide = mine;
+            else if (hide !== mine) same = false;
+        });
+        if (!same || !hide) return false;
+        var col = 0;
+        $(head).children().each(function () {
+            if ((',' + hide).indexOf(',' + col + ',') !== -1) this.classList.add('r-hide');
+            col += this.colSpan || 1;
+        });
+        return true;
+    }
     function fitTables() {
+        var tablet = !!(between && between.matches);
         $('#page_content table').each(function () {
             var box = this.parentNode;
-            if (!box || !this.getClientRects().length || $(box).hasClass('cc-scroll-x')) return;
+            // A box a few pixels wide is no column of the page (a chart keeps a hidden table of its figures)
+            if (!box || !this.getClientRects().length || box.clientWidth < 10) return;
+            if (tablet && this.classList.contains('cc-rows')) {
+                if (this.classList.contains('cc-squeezed') || this.offsetWidth <= box.clientWidth + 1) return;
+                if (!this.classList.contains('cc-trimmed') && trimmable(this)) {
+                    this.classList.add('cc-trimmed');
+                    if (this.offsetWidth <= box.clientWidth + 1) return;
+                }
+                this.classList.add('cc-squeezed');
+                if ($(this).data('ccSortStrip')) $(this).data('ccSortStrip').addClass('cc-shown');
+                return;
+            }
+            if ($(box).hasClass('cc-scroll-x')) return;
             if (this.offsetWidth > box.clientWidth + 1) $(this).wrap('<div class="cc-scroll-x"></div>');
         });
     }
+    /* The screen is another width: each list is a whole table again until it is seen not to fit */
+    var lastWidth = window.innerWidth;
+    function unsqueeze() {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        $('table.cc-squeezed, table.cc-trimmed').removeClass('cc-squeezed cc-trimmed');
+        $('.cc-sort.cc-shown').removeClass('cc-shown');
+    }
+
+    /* A list that reads as rows on a phone (class="cc-rows", see responsive.css) */
+    function tidyRows() {
+        // A cell marked r-label is named by the heading of its column
+        $('table.cc-rows').each(function () {
+            var table = this, heads = null;
+            $(table).find('> tbody > tr > .r-label:not([data-label]), > tfoot > tr > .r-label:not([data-label])').each(function () {
+                if (!heads) {
+                    heads = [];
+                    $(table).find('> thead > tr').last().children().each(function () {
+                        var text = $.trim($(this).text()).replace(/\s+/g, ' ').replace(/\s*\*$/, '');
+                        for (var n = this.colSpan || 1; n > 0; n--) heads.push(text);
+                    });
+                }
+                var col = 0;
+                for (var cell = this.previousElementSibling; cell; cell = cell.previousElementSibling) col += cell.colSpan || 1;
+                if (heads[col]) this.setAttribute('data-label', heads[col]);
+            });
+        });
+        // A detail with nothing in it is left out. A dot follows each detail that has another after
+        // it on its line: not the last one, and not one whose next detail starts a line of its own
+        $('table.cc-rows > tbody > tr').each(function () {
+            var shown = [];
+            $(this).children('td.r-meta, td.r-text').each(function () {
+                var blank = !this.firstElementChild && !/\S/.test(this.textContent.replace(/\u00a0/g, ' '));
+                if (blank !== this.classList.contains('r-blank')) this.classList.toggle('r-blank', blank);
+                if (!blank && this.classList.contains('r-meta') && !this.classList.contains('r-hide')) shown.push(this);
+            });
+            for (var i = 0; i < shown.length; i++) {
+                var end = i === shown.length - 1 || shown[i + 1].classList.contains('r-line');
+                if (end !== shown[i].classList.contains('r-end')) shown[i].classList.toggle('r-end', end);
+            }
+        });
+        // Its column headings are not shown on a phone, so what it can be sorted by is offered as a
+        // strip of buttons above it, made from the headings' own links
+        $('table.cc-rows').each(function () {
+            var $table = $(this);
+            if ($table.data('ccSort')) return;
+            $table.data('ccSort', true);
+            var $links = $table.children('thead').find('a[href]').filter(function () {
+                return $(this).find('i.fa-sort, i.fa-sort-asc, i.fa-sort-desc').length > 0;
+            });
+            if (!$links.length) return;
+            var $strip = $('<div class="cc-sort"><i class="fa fa-sort-amount-asc" aria-hidden="true"></i></div>');
+            $links.each(function () {
+                var $icon = $(this).find('i.fa').first();
+                var $chip = $('<a></a>').attr('href', this.getAttribute('href')).attr('title', $icon.attr('title') || '').text($.trim($(this).text()));
+                if (!$icon.hasClass('fa-sort')) $chip.addClass('cc-sort--on').append($icon.clone().removeAttr('title').attr('aria-hidden', 'true'));
+                $strip.append($chip);
+            });
+            $strip.insertBefore($table);
+            $table.data('ccSortStrip', $strip);
+            if ($table.hasClass('cc-squeezed')) $strip.addClass('cc-shown');
+        });
+        // The one in use is in view (the strip has no size until its tab is open, on a phone)
+        $('.cc-sort').each(function () {
+            var on = this.querySelector('.cc-sort--on');
+            if (!on || !this.clientWidth || this.getAttribute('data-shown')) return;
+            this.setAttribute('data-shown', '1');
+            if (on.offsetLeft + on.offsetWidth > this.clientWidth) this.scrollLeft = Math.max(0, on.offsetLeft - 40);
+        });
+    }
+
+    /* A tick box at the start of such a row: the cell round it takes the tap */
+    var phone = window.matchMedia ? window.matchMedia('(max-width: 700px)') : null;
+    $(document).on('click', 'table.cc-rows > tbody > tr > td.r-check', function (e) {
+        if (e.target !== this || !phone || !(phone.matches || $(this).closest('table').hasClass('cc-squeezed'))) return;
+        var box = this.querySelector('input[type="checkbox"], input[type="radio"]');
+        if (box && !box.disabled) box.click();
+    });
 
     var settle;
     function arrange() {
         placeQuickLinks();
+        tidyRows();
         fitTables();
         showSelectedTab();
     }
@@ -2331,6 +2451,7 @@ $(function() {
         window.clearTimeout(settle);
         settle = window.setTimeout(function () {
             if (!isNarrow()) menu(false);
+            unsqueeze();
             arrange();
         }, 120);
     });
@@ -2349,7 +2470,10 @@ $(function() {
             var due = 0;
             new ResizeObserver(function () {
                 window.clearTimeout(due);
-                due = window.setTimeout(fitTables, 60);
+                due = window.setTimeout(function () {
+                    tidyRows();
+                    fitTables();
+                }, 60);
             }).observe(content);
         }
     });

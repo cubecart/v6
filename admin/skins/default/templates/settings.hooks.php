@@ -14,7 +14,7 @@
    <div id="plugins" class="tab_content">
       <h3>{$LANG.hooks.title_plugins_installed}</h3>
       {if $PLUGINS}
-      <table>
+      <table class="cc-rows">
          <thead>
             <tr>
                <th>{$LANG.hooks.title_plugin}</th>
@@ -27,11 +27,11 @@
          <tbody>
             {foreach from=$PLUGINS item=plugin}
             <tr>
-               <td>
+               <td class="r-title">
                   <img src="{$SKIN_VARS.admin_folder}/skins/{$SKIN_VARS.skin_folder}/images/plugin.png" alt="" class="hooks-row-icon">
                   <a href="{$plugin.edit}" class="hooks-row-name">{$plugin.name}</a>
                </td>
-               <td class="text-center">
+               <td class="text-center r-status r-plain">
                   {if $plugin.orphaned}
                      <span class="hooks-status hooks-status--orphan" title="{$LANG.hooks.orphaned_plugin_help}">{$LANG.hooks.orphaned}</span>
                   {elseif $plugin.hooks_missing > 0}
@@ -40,9 +40,9 @@
                      <span class="hooks-status hooks-status--ok">{$LANG.common.installed}</span>
                   {/if}
                </td>
-               <td class="text-center">{if $plugin.hooks_total > 0}{$plugin.hooks_total}{else}&mdash;{/if}</td>
-               <td class="text-center">{if $plugin.hooks_missing > 0}<strong class="hooks-count-warn">{$plugin.hooks_missing}</strong>{else}&mdash;{/if}</td>
-               <td class="text-center">
+               <td class="text-center r-meta r-label">{if $plugin.hooks_total > 0}{$plugin.hooks_total}{else}&mdash;{/if}</td>
+               <td class="text-center r-meta r-label">{if $plugin.hooks_missing > 0}<strong class="hooks-count-warn">{$plugin.hooks_missing}</strong>{else}&mdash;{/if}</td>
+               <td class="text-center r-actions">
                   <span class="actions">
                      <a href="{$plugin.edit}" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o"></i></a>
                      {if $plugin.orphaned}<a href="{$plugin.delete}" class="delete" title="{$LANG.hooks.confirm_delete_orphans}"><i class="fa fa-trash"></i></a>{/if}
@@ -59,7 +59,7 @@
    <div id="snippets" class="tab_content">
       <h3>{$LANG.hooks.title_code_snippets}</h3>
       <p><a href="?_g=settings&node=hooks&add_snippet=1#snippets" class="delete">{$LANG.hooks.add_snippet}</a></p>
-      <table width="70%">
+      <table width="70%" class="cc-rows">
          <thead>
             <tr>
                <th width="10">{$LANG.common.status}</th>
@@ -72,11 +72,11 @@
          <tbody>
             {foreach from=$SNIPPETS item=snippet}
             <tr>
-               <td  align="center" width="10"><span class="toggle"><input type="hidden" id="snippet_status_{$snippet.snippet_id}" name="snippet_status[{$snippet.snippet_id}]" value="{$snippet.enabled}" class="toggle"></span></td>
-               <td><a href="?_g=settings&node=hooks&snippet={$snippet.snippet_id}#snippets">{$snippet.description}</a></td>
-               <td class="courier">{$snippet.hook_trigger}</td>
-               <td>{$snippet.priority}</td>
-               <td width="50"><span class="actions"><a href="?_g=settings&node=hooks&snippet={$snippet.snippet_id}#snippets"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a> <a href="?_g=settings&node=hooks&delete_snippet={$snippet.snippet_id}&token={$SESSION_TOKEN}#snippets" class="delete" title="{$LANG.notification.confirm_continue}"><i class="fa fa-trash"></i></a></span></td>
+               <td  align="center" width="10" class="r-toggle"><span class="toggle"><input type="hidden" id="snippet_status_{$snippet.snippet_id}" name="snippet_status[{$snippet.snippet_id}]" value="{$snippet.enabled}" class="toggle"></span></td>
+               <td class="r-title"><a href="?_g=settings&node=hooks&snippet={$snippet.snippet_id}#snippets">{$snippet.description}</a></td>
+               <td class="courier r-meta">{$snippet.hook_trigger}</td>
+               <td class="r-meta r-label">{$snippet.priority}</td>
+               <td width="50" class="r-actions"><span class="actions"><a href="?_g=settings&node=hooks&snippet={$snippet.snippet_id}#snippets"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a> <a href="?_g=settings&node=hooks&delete_snippet={$snippet.snippet_id}&token={$SESSION_TOKEN}#snippets" class="delete" title="{$LANG.notification.confirm_continue}"><i class="fa fa-trash"></i></a></span></td>
             </tr>
             {foreachelse}
             <tr>
@@ -158,7 +158,7 @@
    <div id="hooks" class="tab_content">
       <h3>{ucwords($PLUGIN)}</h3>
       {if $HOOKS}
-      <table width="70%">
+      <table width="70%" class="cc-rows">
          <thead>
             <tr>
                <th>{$LANG.common.status}</th>
@@ -171,14 +171,14 @@
          <tbody>
             {foreach from=$HOOKS item=hook}
             <tr>
-                <td  align="center" width="10"><input type="hidden" name="status[{$hook.hook_id}]" value="{$hook.enabled}" id="status_{$hook.hook_id}" class="toggle"></td>
-                <td>
+                <td  align="center" width="10" class="r-toggle"><input type="hidden" name="status[{$hook.hook_id}]" value="{$hook.enabled}" id="status_{$hook.hook_id}" class="toggle"></td>
+                <td class="r-title">
                   <a href="{$hook.edit}">{$hook.hook_name}</a>
                   {if $hook.file_missing}<span class="hooks-badge-warning" title="{$LANG.hooks.hook_file_missing_help}"><i class="fa fa-exclamation-triangle"></i> {$LANG.hooks.file_missing}</span>{/if}
                 </td>
-                <td class="courier">{$hook.trigger}</td>
-                <td class="text-center">{$hook.priority}</td>
-                <td class="text-center">
+                <td class="courier r-meta">{$hook.trigger}</td>
+                <td class="text-center r-meta r-label">{$hook.priority}</td>
+                <td class="text-center r-actions">
                   <a href="{$hook.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
                   {if $hook.file_missing}<a href="{$hook.delete}" class="delete" title="{$LANG.notification.confirm_delete}"><i class="fa fa-trash" title="{$LANG.common.delete}"></i></a>{/if}
                 </td>

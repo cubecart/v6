@@ -131,7 +131,7 @@
    <p>{$LANG.newsletter.disabled_notice}</p>
    {/if}
    {if isset($NEWSLETTERS)}
-   <table width="100%">
+   <table width="100%" class="cc-rows">
       <thead>
          <tr>
             <td>{$LANG.email.news_subject}</td>
@@ -149,15 +149,15 @@
       <tbody>
          {foreach from=$NEWSLETTERS item=newsletter}
          <tr>
-            <td>{if $newsletter.can_edit}<a href="{$newsletter.edit}" class="edit">{$newsletter.subject}</a>{else}{$newsletter.subject}{/if}</td>
-            <td>{$newsletter.sender_name}</td>
-            <td>{$newsletter.sender_email}</td>
-            <td class="text-center">{if $newsletter.dbl_opt}<i class="fa fa-check" style="color:#28a745"></i>{else}<i class="fa fa-times" style="color:#dc3545"></i>{/if}</td>
-            <td>{$newsletter.template_title|default:'&mdash;' nofilter}</td>
-            <td>{$newsletter.date_created_formatted}</td>
-            <td>{$newsletter.status_text}</td>
-            <td>{$newsletter.results}</td>
-            <td>
+            <td class="r-title">{if $newsletter.can_edit}<a href="{$newsletter.edit}" class="edit">{$newsletter.subject}</a>{else}{$newsletter.subject}{/if}</td>
+            <td class="r-hide">{$newsletter.sender_name}</td>
+            <td class="r-hide">{$newsletter.sender_email}</td>
+            <td class="text-center r-meta" data-label="{$LANG.email.news_dbl_opt_only}">{if $newsletter.dbl_opt}<i class="fa fa-check" style="color:#28a745"></i>{else}<i class="fa fa-times" style="color:#dc3545"></i>{/if}</td>
+            <td class="r-meta" data-label="{$LANG.email.email_template}">{$newsletter.template_title|default:'&mdash;' nofilter}</td>
+            <td class="r-meta r-line">{$newsletter.date_created_formatted}</td>
+            <td class="r-status">{$newsletter.status_text}</td>
+            <td class="r-text">{$newsletter.results}</td>
+            <td class="r-actions">
                <span class="actions">
                {if $newsletter.can_edit}
                <a href="{$newsletter.edit}" class="edit" title="{$LANG.common.edit}"><i class="fa fa-pencil-square-o" title="{$LANG.common.edit}"></i></a>
@@ -171,7 +171,7 @@
                {/if}
                </span>
             </td>
-            <td class="text-center">
+            <td class="text-center r-buttons">
                {if $newsletter.can_send}
                <a href="{$newsletter.send}" class="button tiny confirm" title="{$newsletter.send_confirm}"><i class="fa fa-plane"></i> {$newsletter.send_label}</a>
                {/if}
@@ -229,7 +229,7 @@
          width: '90%',
          height: '90%',
          html: function(){
-            return '<iframe width="100%" height="95%" frameBorder="0" srcdoc="<div style=&quot;margin:auto;width:50%;&quot;>'+rendered.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'</div>"></iframe>';
+            return '<iframe width="100%" height="95%" frameBorder="0" srcdoc="<div style=&quot;margin:auto;width:50%;min-width:min(100%,360px);&quot;>'+rendered.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'</div>"></iframe>';
          }
       });
    }

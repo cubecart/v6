@@ -27,7 +27,7 @@
    </fieldset>
 
    {if $ROWS}
-   <table>
+   <table class="cc-rows">
       <thead>
          <tr>
             <th>{$LANG.common.reference|default:'Reference'}</th>
@@ -42,13 +42,13 @@
       <tbody>
       {foreach from=$ROWS item=row}
          <tr>
-            <td><a href="?_g=customers&node=withdrawals&id={$row.id}">{$row.reference}</a></td>
-            <td>{$row.submitted_at_human}</td>
-            <td><span class="wd-status wd-status-{$row.status}">{$row.status_label}</span></td>
-            <td>{if $row.cart_order_id}<a href="?_g=orders&action=edit&cart_order_id={$row.cart_order_id|escape}">{$row.cart_order_id}</a>{else}&mdash;{/if}</td>
-            <td>{$row.name|escape}</td>
-            <td>{$row.email|escape}</td>
-            <td><a href="?_g=customers&node=withdrawals&id={$row.id}" class="button tiny">{$LANG.common.view_details}</a></td>
+            <td class="r-title"><a href="?_g=customers&node=withdrawals&id={$row.id}">{$row.reference}</a></td>
+            <td class="r-meta">{$row.submitted_at_human}</td>
+            <td class="r-status r-plain"><span class="wd-status wd-status-{$row.status}">{$row.status_label}</span></td>
+            <td class="r-meta" data-label="{$LANG.orders.order_number}">{if $row.cart_order_id}<a href="?_g=orders&action=edit&cart_order_id={$row.cart_order_id|escape}">{$row.cart_order_id}</a>{else}&mdash;{/if}</td>
+            <td class="r-meta r-line">{$row.name|escape}</td>
+            <td class="r-meta">{$row.email|escape}</td>
+            <td class="r-actions"><a href="?_g=customers&node=withdrawals&id={$row.id}" class="button tiny">{$LANG.common.view_details}</a></td>
          </tr>
       {/foreach}
       </tbody>
