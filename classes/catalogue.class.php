@@ -56,6 +56,10 @@ class Catalogue
     const OPTION_HIDDEN     = 7;
     const OPTION_FILE       = 8;
 
+    // CubeCart_option_group.option_required: 0 is optional and 1 is required. 2 is required and
+    // the customer has to make the choice: it is never made for them, even with one value (#4796)
+    const OPTION_REQUIRED_CHOOSE = 2;
+
     private $_options_selectable = array( // fixed values
         self::OPTION_SELECT,
         self::OPTION_RADIO,
@@ -729,6 +733,7 @@ class Catalogue
                                         'option_description' => $value['option_description'],
                                         'option_default'     => (bool)($value['option_default'] ?? false),
                                         'required'           => (bool)($value['option_required'] ?? false),
+                                        'must_choose'        => ((int)($value['option_required'] ?? 0) === self::OPTION_REQUIRED_CHOOSE),
                                         'selected'           => isset($selected[$value['assign_id']]) ? true : false
                                     );
                                 }
@@ -789,6 +794,7 @@ class Catalogue
                                 'option_name'        => $option[0]['option_name'],
                                 'option_description' => $option[0]['option_description'],
                                 'required'           => (bool)$option[0]['option_required'],
+                                'must_choose'        => ((int)$option[0]['option_required'] === self::OPTION_REQUIRED_CHOOSE),
                                 'price'              => $price,
                                 'decimal_price'      => (string)$decimal_price_sign.$option[0]['option_price'],
                                 'decimal_price_original' => (string)$decimal_price_sign.$original_price,
@@ -1366,6 +1372,12 @@ class Catalogue
                     $group = $GLOBALS['db']->select('CubeCart_option_group', array('option_type', 'option_required'), array('option_id' => $assigned_option['option_id']));
                 
                     if ($group[0]['option_required']=="0") {
+                        $single_fixed_options = false;
+                        break;
+                    }
+
+                    // The customer has to make this choice themselves, so it is never made here (#4796)
+                    if ((int)$group[0]['option_required'] === self::OPTION_REQUIRED_CHOOSE) {
                         $single_fixed_options = false;
                         break;
                     }

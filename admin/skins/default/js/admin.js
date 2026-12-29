@@ -2137,8 +2137,8 @@ $(document).on('mousedown', 'select[multiple] optgroup', function(e) {
 // Runs after the form's other submit handlers, and only if none of them stopped it.
 $(document).on('submit', 'form', function(e) {
     if (e.isDefaultPrevented() || (this.method || '').toLowerCase() !== 'post') return;
-    // <input class="post-if-changed" data-original="..."> posts only when its value changed.
-    var held = $(this).find('input.post-if-changed').filter(function() {
+    // <input class="post-if-changed" data-original="..."> (or a <select>) posts only when its value changed.
+    var held = $(this).find('input.post-if-changed, select.post-if-changed').filter(function() {
         return !this.disabled && this.value === this.getAttribute('data-original');
     }).prop('disabled', true);
     var limit = parseInt($('#val_max_input_vars').text(), 10);
@@ -2157,7 +2157,7 @@ $(document).on('submit', 'form', function(e) {
 // Coming back to a page from the browser's back/forward cache must not leave fields disabled.
 $(window).on('pageshow', function(e) {
     if (e.originalEvent && e.originalEvent.persisted) {
-        $('input.post-if-changed:disabled').prop('disabled', false);
+        $('input.post-if-changed:disabled, select.post-if-changed:disabled').prop('disabled', false);
     }
 });
 

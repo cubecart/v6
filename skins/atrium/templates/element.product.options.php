@@ -18,7 +18,10 @@
  * silently.
  *
  * A required option with exactly one value renders as a hidden input: no choice
- * to make, but the value must still post.
+ * to make, but the value must still post. The exception is a group whose
+ * Required setting is "Yes, customer must choose" ($option.must_choose, #4796),
+ * for example an acknowledgment with the one value "Yes". That is always a
+ * control the customer has to set: no hidden input, and no default preselected.
  *
  * CHECKBOX, HIDDEN, PASSWORD, DATEPICKER and FILE types are configurable in
  * admin but fall through to $OTHER_CHOOSERS, rendering nothing unless a plugin
@@ -30,7 +33,7 @@
 
    {if $option.type == Catalogue::OPTION_RADIO}
    <fieldset>
-      {if $option.required && count($option.values)===1}
+      {if $option.required && count($option.values)===1 && empty($option.must_choose)}
       <span class="cc-label">{$option.option_name}</span>
       <p class="text-sm text-ink-700">
          {$option.values.0.value_name}{if $option.values.0.price} <span class="price">{$option.values.0.symbol}{$option.values.0.price}</span>{/if}
@@ -44,7 +47,7 @@
             <input type="radio" name="productOptions[{$option.option_id}]" id="rad_option_{$value.assign_id}" value="{$value.assign_id}"
                    class="{if $value.absolute_price == '1'}absolute{/if}"
                    @change="onOptionChange($event)"
-                   {if empty($_POST) && !empty($value.option_default)}checked="checked"{/if}
+                   {if empty($_POST) && !empty($value.option_default) && empty($option.must_choose)}checked="checked"{/if}
                    {if !$CTRL_HIDE_PRICES}data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if}
                    {if $smarty.foreach.options.first}rel="error_option_{$option.option_id}" {if $option.required}required{/if}{/if}
                    data-image="{$value.image}">
@@ -59,7 +62,7 @@
 
    {elseif $option.type == Catalogue::OPTION_SELECT}
    <div>
-      {if $option.required && count($option.values)===1}
+      {if $option.required && count($option.values)===1 && empty($option.must_choose)}
       <span class="cc-label">{$option.option_name}</span>
       <p class="text-sm text-ink-700">
          {$option.values.0.value_name}{if $option.values.0.price} <span class="price">{$option.values.0.symbol}{$option.values.0.price}</span>{/if}
@@ -70,7 +73,7 @@
       <select name="productOptions[{$option.option_id}]" id="option_{$option.option_id}" @change="onOptionChange($event)" {if $option.required}required{/if}>
          <option value="">{$LANG.form.please_select}</option>
          {foreach from=$option.values item=value}
-         <option value="{$value.assign_id}"{if $value.absolute_price == '1'} class="absolute"{/if}{if empty($_POST) && !empty($value.option_default)} selected="selected"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if} data-image="{$value.image}">{$value.value_name}{if $value.price} {$value.symbol}{$value.price}{/if}</option>
+         <option value="{$value.assign_id}"{if $value.absolute_price == '1'} class="absolute"{/if}{if empty($_POST) && !empty($value.option_default) && empty($option.must_choose)} selected="selected"{/if}{if !$CTRL_HIDE_PRICES} data-price="{$value.decimal_price}" data-price-original="{$value.decimal_price_original}"{/if} data-image="{$value.image}">{$value.value_name}{if $value.price} {$value.symbol}{$value.price}{/if}</option>
          {/foreach}
       </select>
       {/if}

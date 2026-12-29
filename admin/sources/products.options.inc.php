@@ -22,6 +22,10 @@ if (!empty($_POST) && Admin::getInstance()->permissions('products', CC_PERM_EDIT
     if (isset($_POST['edit_group']) && is_array($_POST['edit_group'])) {
         $updated = false;
         foreach ($_POST['edit_group'] as $key => $value) {
+            // 0 no, 1 yes, 2 yes and the customer must choose (#4796)
+            if (is_array($value) && isset($value['option_required'])) {
+                $value['option_required'] = max(0, min(Catalogue::OPTION_REQUIRED_CHOOSE, (int)$value['option_required']));
+            }
             if ($GLOBALS['db']->update('CubeCart_option_group', $value, array('option_id' => (int)$key))) {
                 $updated = true;
                 $changes = true;
@@ -106,6 +110,9 @@ if (!empty($_POST) && Admin::getInstance()->permissions('products', CC_PERM_EDIT
 
     ## Group
     if (isset($_POST['add-group']) && !empty($_POST['add-group']['option_name'])) {
+        if (isset($_POST['add-group']['option_required'])) {
+            $_POST['add-group']['option_required'] = max(0, min(Catalogue::OPTION_REQUIRED_CHOOSE, (int)$_POST['add-group']['option_required']));
+        }
         if ($GLOBALS['db']->insert('CubeCart_option_group', $_POST['add-group'])) {
             $GLOBALS['main']->successMessage($lang['catalogue']['notify_option_group_create']);
             $changes = true;

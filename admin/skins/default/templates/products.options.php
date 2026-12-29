@@ -17,7 +17,7 @@
             <thead>
                <tr>
                   <td width="20">{$LANG.common.arrange}</td>
-                  <td width="70" align="center">{$LANG.common.required}</td>
+                  <td width="190" align="center">{$LANG.common.required}</td>
                   <td width="300">{$LANG.common.name}</td>
                   <td width="200">{$LANG.catalogue.option_group_type}</td>
                   <td width="300">{$LANG.common.description}</td>
@@ -28,7 +28,13 @@
                {foreach from=$GROUPS item=group}
                <tr style="white-space: nowrap;" data-id="{$group.id}">
                   <td style="text-align:center"><a href="#" class="handle"><i class="fa fa-sort" title="{$LANG.ui.drag_reorder}"></i></a></td>
-                  <td style="text-align:center"><input type="hidden" name="edit_group[{$group.id}][option_required]" id="status_{$group.id}" value="{$group.required}" data-original="{$group.required}" class="toggle post-if-changed"></td>
+                  <td style="text-align:center">
+                     <select name="edit_group[{$group.id}][option_required]" id="status_{$group.id}" data-original="{$group.required}" class="textbox post-if-changed" title="{$LANG.common.required}">
+                        <option value="0"{if $group.required == 0} selected="selected"{/if}>{$LANG.common.no}</option>
+                        <option value="1"{if $group.required == 1} selected="selected"{/if}>{$LANG.common.yes}</option>
+                        <option value="2"{if $group.required == 2} selected="selected"{/if}>{$LANG.catalogue.option_required_choose}</option>
+                     </select>
+                  </td>
                   <td><span class="editable" name="edit_group[{$group.id}][option_name]">{$group.name}</span></td>
                   <td><span class="editable select" name="edit_group[{$group.id}][option_type]">{$group.type_name}</span></td>
                   <td><span class="editable" name="edit_group[{$group.id}][option_description]">{$group.description}</span></td>
@@ -55,7 +61,16 @@
                   </select>
                </span>
             </div>
-            <div><label for="new-group-required">{$LANG.common.required}</label><span><input type="hidden" name="add-group[option_required]" id="new-group-required" class="toggle" value="0"></span></div>
+            <div>
+               <label for="new-group-required">{$LANG.common.required}</label>
+               <span>
+                  <select name="add-group[option_required]" id="new-group-required" class="textbox">
+                     <option value="0">{$LANG.common.no}</option>
+                     <option value="1">{$LANG.common.yes}</option>
+                     <option value="2">{$LANG.catalogue.option_required_choose}</option>
+                  </select>
+               </span>
+            </div>
          </fieldset>
          <script type="text/javascript">
             {if isset($OPTION_TYPE_JSON)}var select_data = {$OPTION_TYPE_JSON}{/if}
