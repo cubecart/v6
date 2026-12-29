@@ -17,7 +17,8 @@ if (is_array($rows)) {
 
 $standard_url = isset($existing['standard_url']) ? trim((string)$existing['standard_url']) : '';
 if ($standard_url === '' || !filter_var($standard_url, FILTER_VALIDATE_URL)) {
-    $standard_url = CC_STORE_URL;
+    // Setup runs from /setup, so the detected URL ends with it. The store is one level up (#4787)
+    $standard_url = preg_replace('#/setup/?$#', '', CC_STORE_URL);
 }
 $standard_url = preg_replace('#^http://#i', 'https://', $standard_url);
 $standard_url = rtrim($standard_url, '/');
