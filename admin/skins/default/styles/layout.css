@@ -2028,18 +2028,6 @@ div#content .powered {
 div#content .powered div {
     margin: 10px;
 }
-div#content .powered ul {
-    padding: 0;
-}
-
-div#content .powered ul li {
-    list-style: none;
-    display: inline;
-    padding: 5px
-}
-div#content .powered ul li img {
-    height: 50px !important;
-}
 .preauth-body .powered {
     text-align: center;
     padding: 7px 0;
