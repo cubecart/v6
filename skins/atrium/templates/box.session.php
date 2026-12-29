@@ -45,7 +45,10 @@
          </svg>
          <span class="hidden sm:inline">{$LANG.account.login}</span>
       </a>
+      {* "Guest checkout only" means no accounts are offered, so no invitation here either *}
+      {if ($SKIN_SETTINGS.registration_mode|default:'choice') != 'guest'}
       <a href="{$STORE_URL}/register{$CONFIG.seo_ext}" class="cc-btn cc-btn-ghost hidden sm:inline-flex">{$LANG.account.register}</a>
+      {/if}
    </div>
 {/if}
 </div>

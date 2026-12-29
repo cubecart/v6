@@ -40,10 +40,13 @@
       <button type="submit" class="cc-btn cc-btn-primary w-full">{$LANG.account.login}</button>
    </form>
 
+   {* "Guest checkout only" means no accounts are offered, so no invitation here either *}
+   {if ($SKIN_SETTINGS.registration_mode|default:'choice') != 'guest'}
    <p class="mt-6 text-center text-sm text-ink-600">
       {$LANG.account.no_account|default:''}
       <a href="{$STORE_URL}/register{$CONFIG.seo_ext}" class="underline">{$LANG.account.register}</a>
    </p>
+   {/if}
 </div>
 
 {* Validator message sources — read by .text() into the `msg` cache at
