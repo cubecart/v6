@@ -224,23 +224,6 @@ function setupUpgradeLanguagePack($global_file)
     return ($wanted !== '') ? $wanted : 'en-GB';
 }
 
-/**
- * Give each skin its custom.css where the store has none
- *
- * custom.css is the one file in a skin that belongs to the store, so the release
- * carries it as custom.css-dist. An upgrade then has no file to write over the
- * store's own, and a new store still starts with one (#4789).
- */
-function setupSkinCustomCss()
-{
-    foreach ((array)glob(CC_ROOT_DIR.'/skins/*/css/custom.css-dist') as $dist) {
-        $custom = substr((string)$dist, 0, -5);
-        if ($dist && !file_exists($custom)) {
-            @copy($dist, $custom);
-        }
-    }
-}
-
 session_start();
 
 if (isset($_GET['autoupdate']) && $_GET['autoupdate']) {
@@ -951,7 +934,6 @@ if (!$is_upgrade && !isset($_SESSION['language_selected'])) {
         $proceed = false;
         $restart = true;
         $step    = 6;
-        setupSkinCustomCss();
         switch ($_SESSION['setup']['method']) {
       case 'install':
         $GLOBALS['smarty']->assign('MODE_COMPLETE_INSTALL', true);

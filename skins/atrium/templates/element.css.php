@@ -52,9 +52,10 @@
 
 {* Merchant overrides load LAST so they win. custom.css needs no rebuild and is
    the only edit point a skin update will not overwrite: the skin ships it as
-   custom.css-dist, and setup copies that into place only where the store has no
-   custom.css. $SKIN_CUSTOM_CSS is the file's modification time, empty when there
-   is no file, so an edit is picked up at once and a missing file is not linked. *}
+   custom.css-dist, and CubeCart copies that into place the first time the skin is
+   used by a store that has no custom.css. $SKIN_CUSTOM_CSS is the file's
+   modification time, empty when there is no file, so an edit is picked up at
+   once and a missing file is not linked. *}
 {if !empty($SKIN_CUSTOM_CSS)}
 <link rel="stylesheet" href="{$ROOT_PATH}skins/{$SKIN_FOLDER}/css/custom.css?v={$SKIN_CUSTOM_CSS}">
 {/if}

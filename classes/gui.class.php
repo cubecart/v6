@@ -2305,10 +2305,16 @@ class GUI
         $GLOBALS['smarty']->assign('SKIN_SETTINGS', $settings);
 
         $GLOBALS['smarty']->assign('SKIN_FOLDER', $this->_skin);
-        // The store's own stylesheet for this skin, if it has one. A skin ships no custom.css, so an
-        // update has nothing to write over the store's (#4789). Its modification time is the
-        // cache-busting value, so that an edit reaches a browser that already holds the old file.
+        // The store's own stylesheet for this skin, if it has one. A skin ships no custom.css, only
+        // custom.css-dist, so an update has nothing to write over the store's (#4789). The store's
+        // copy is made here, the first time the skin is used: that covers a new install, an upgrade
+        // and a skin installed from the marketplace alike. Its modification time is the cache-busting
+        // value, so that an edit reaches a browser that already holds the old file.
         $custom_css = CC_ROOT_DIR.CC_DS.'skins'.CC_DS.$this->_skin.CC_DS.'css'.CC_DS.'custom.css';
+        if (!is_file($custom_css) && is_file($custom_css.'-dist') && is_writable(dirname($custom_css))) {
+            @copy($custom_css.'-dist', $custom_css);
+            clearstatcache(true, $custom_css);
+        }
         $GLOBALS['smarty']->assign('SKIN_CUSTOM_CSS', is_file($custom_css) ? (string)filemtime($custom_css) : '');
         $common = file_exists(CC_ROOT_DIR.CC_DS.'skins'.CC_DS.$this->_skin.CC_DS.'images'.CC_DS.'common') ? 'common' : '';
         $GLOBALS['smarty']->assign('SKIN_COMMON', $common);
