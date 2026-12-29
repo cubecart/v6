@@ -37,7 +37,7 @@
       <label for="newsletter_email" class="cc-sr-only">{$LANG.newsletter.enter_email_signup}</label>
       <div class="flex gap-2">
          <input name="subscribe" id="newsletter_email" type="email" maxlength="250"
-                @focus="showCaptcha = true"
+                @focus="reveal()"
                 title="{$LANG.newsletter.subscribe}"
                 placeholder="{$LANG.common.eg} joe@example.com"
                 class="min-w-0 flex-1">
@@ -47,7 +47,8 @@
          <input type="hidden" name="force_unsubscribe" id="force_unsubscribe" value="0">
       </div>
       <div id="newsletter_recaptcha" x-show="showCaptcha" x-cloak x-collapse class="mt-3">
-         {include file='templates/content.recaptcha.php' ga_fid='Newsletter'}
+         {* defer: nothing is fetched from the captcha provider until the field above is focused (#4798) *}
+         {include file='templates/content.recaptcha.php' ga_fid='Newsletter' defer=true}
       </div>
    </form>
    {* Validation strings read by core JS. The ids are looked up by core and by

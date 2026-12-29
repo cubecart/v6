@@ -60,7 +60,8 @@
             <input type="hidden" name="force_unsubscribe" id="force_unsubscribe_exit" value="0">
          </div>
          <div id="newsletter_recaptcha_exit" class="mt-3">
-            {include file='templates/content.recaptcha.php' ga_fid='NewsletterExit'}
+            {* defer: fetched when the popup opens, ccExitModal.show() (#4798) *}
+            {include file='templates/content.recaptcha.php' ga_fid='NewsletterExit' defer=true}
          </div>
       </form>
    </div>

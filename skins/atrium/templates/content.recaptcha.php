@@ -11,15 +11,21 @@
  * element.recaptcha.php renders nothing at all, while hCaptcha/Turnstile widgets
  * collide on id and callback name — in both cases no token, and the form is
  * rejected with "The verification code was incorrect."
+ *
+ * defer=true is for a widget that starts out hidden (the footer newsletter box,
+ * the exit popup). The provider's script is then left out of the page and the
+ * caller fetches it when the widget is wanted, with ccCaptchaLoad() from
+ * js/src/60-newsletter.js. A form the page is for (contact, register, checkout,
+ * reviews) does not pass it, so its widget is there from the start (#4798).
  *}
 {if in_array($RECAPTCHA, array('2','4','5'))}
 <div class="cc-captcha">
    {if $RECAPTCHA=='2'}
-   {include file='templates/element.recaptcha.php' ga_fid=$ga_fid}
+   {include file='templates/element.recaptcha.php' ga_fid=$ga_fid defer=$defer|default:false}
    {elseif $RECAPTCHA=='4'}
-   {include file='templates/element.hcaptcha.php' ga_fid=$ga_fid}
+   {include file='templates/element.hcaptcha.php' ga_fid=$ga_fid defer=$defer|default:false}
    {elseif $RECAPTCHA=='5'}
-   {include file='templates/element.turnstile.php' ga_fid=$ga_fid}
+   {include file='templates/element.turnstile.php' ga_fid=$ga_fid defer=$defer|default:false}
    {/if}
 </div>
 {/if}
