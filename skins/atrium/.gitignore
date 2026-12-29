@@ -3,6 +3,9 @@ node_modules/
 package-lock.json
 css/src/*.map
 
+# The store's own stylesheet. The skin ships custom.css-dist (#4789).
+css/custom.css
+
 # Never commit the Tailwind Plus kit or anything derived from it.
 assets/
 _design/

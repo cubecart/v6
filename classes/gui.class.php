@@ -2305,6 +2305,11 @@ class GUI
         $GLOBALS['smarty']->assign('SKIN_SETTINGS', $settings);
 
         $GLOBALS['smarty']->assign('SKIN_FOLDER', $this->_skin);
+        // The store's own stylesheet for this skin, if it has one. A skin ships no custom.css, so an
+        // update has nothing to write over the store's (#4789). Its modification time is the
+        // cache-busting value, so that an edit reaches a browser that already holds the old file.
+        $custom_css = CC_ROOT_DIR.CC_DS.'skins'.CC_DS.$this->_skin.CC_DS.'css'.CC_DS.'custom.css';
+        $GLOBALS['smarty']->assign('SKIN_CUSTOM_CSS', is_file($custom_css) ? (string)filemtime($custom_css) : '');
         $common = file_exists(CC_ROOT_DIR.CC_DS.'skins'.CC_DS.$this->_skin.CC_DS.'images'.CC_DS.'common') ? 'common' : '';
         $GLOBALS['smarty']->assign('SKIN_COMMON', $common);
     }

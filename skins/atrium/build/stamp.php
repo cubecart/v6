@@ -23,8 +23,9 @@ $out  = $root . '/templates/element.css.version.php';
 $hash = 'dev';
 
 // The JS bundles share the CSS ?v=, so they must feed the hash too, or a JS-only
-// fix ships behind a stale cache-buster.
-foreach (['/css/tailwind.css', '/css/custom.css', '/js/vendor/atrium.head.js', '/js/vendor/atrium.app.js'] as $f) {
+// fix ships behind a stale cache-buster. custom.css is the store's own file and is
+// not part of the build: it carries its modification time instead (#4789).
+foreach (['/css/tailwind.css', '/js/vendor/atrium.head.js', '/js/vendor/atrium.app.js'] as $f) {
     if (is_file($root . $f)) {
         $hash = substr(hash('sha256', $hash . hash_file('sha256', $root . $f)), 0, 10);
     }

@@ -16,7 +16,7 @@ genuinely needs 6.8.0, see below.
 | `css/src/` | Tailwind sources. **Edited, not shipped** |
 | `css/tailwind.css` | The compiled stylesheet. Committed, served directly |
 | `css/cubecart.<style>.css` | One per sub-theme, linked from `$SKIN_SUBSET` |
-| `css/custom.css` | Yours. Loaded last, never overwritten |
+| `css/custom.css` | Yours. Loaded last, never overwritten. Shipped as `custom.css-dist`, which setup copies into place if you have none |
 | `fonts/` | Bundled Figtree woff2 + its OFL licence |
 | `images/noimage.svg` | The "no image" placeholder. Vector, 1KB |
 | `js/src/` | Alpine components. **Edited, not shipped** |
@@ -150,6 +150,11 @@ translation could reach.
 
 **The only file in this skin you should edit.** Updates overwrite templates in
 place with no backup. `custom.css` loads last, so it beats everything above.
+
+The skin does not ship `custom.css` itself. It ships `custom.css-dist`, and setup
+copies that to `custom.css` when an install or upgrade finds none, so an update
+never has a file to write over yours. The stylesheet is linked with its own
+modification time, so an edit reaches visitors without clearing any cache.
 
 ```css
 :root {

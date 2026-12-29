@@ -51,5 +51,10 @@
 {include file='templates/element.logo_size.php'}
 
 {* Merchant overrides load LAST so they win. custom.css needs no rebuild and is
-   the only edit point a skin update will not overwrite. *}
-<link rel="stylesheet" href="{$ROOT_PATH}skins/{$SKIN_FOLDER}/css/custom.css?v={$CSS_VERSION}">
+   the only edit point a skin update will not overwrite: the skin ships it as
+   custom.css-dist, and setup copies that into place only where the store has no
+   custom.css. $SKIN_CUSTOM_CSS is the file's modification time, empty when there
+   is no file, so an edit is picked up at once and a missing file is not linked. *}
+{if !empty($SKIN_CUSTOM_CSS)}
+<link rel="stylesheet" href="{$ROOT_PATH}skins/{$SKIN_FOLDER}/css/custom.css?v={$SKIN_CUSTOM_CSS}">
+{/if}
