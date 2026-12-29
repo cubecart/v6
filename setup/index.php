@@ -71,6 +71,159 @@ function writeGlobalConfig($config_data, $file_path)
     return file_put_contents($file_path, $config);
 }
 
+/**
+ * Download a language pack from the Extensions Marketplace into the language folder
+ *
+ * @param string $code Language code, for example en-GB. Only a code the marketplace lists is fetched
+ * @return bool Whether the pack was downloaded and unpacked
+ */
+function setupFetchLanguagePack($code)
+{
+    $download_ok = false;
+
+    // Fetch API to get download URL
+    $api_url_path = '/api/languages';
+    $request = new Request('extensions.cubecart.com', $api_url_path, 443, false, true, 10);
+    $request->setMethod('get');
+    $request->setSSL();
+    $request->skiplog(true);
+    $json = $request->send();
+    if (!$json) {
+        $json = file_get_contents('https://extensions.cubecart.com'.$api_url_path);
+    }
+    if ($json) {
+        $api_data = json_decode($json, true);
+        if ($api_data && !empty($api_data['languages'])) {
+            foreach ($api_data['languages'] as $api_lang) {
+                if ($api_lang['code'] === $code) {
+                    // Download ZIP
+                    $url_parts = parse_url($api_lang['download']);
+                    $dl_request = new Request($url_parts['host'], $url_parts['path'], 443, false, true, 30);
+                    $dl_request->setMethod('get');
+                    $dl_request->setSSL();
+                    $dl_request->skiplog(true);
+                    $zip_data = $dl_request->send();
+                    if (!$zip_data) {
+                        $zip_data = file_get_contents($api_lang['download']);
+                    }
+                    if ($zip_data) {
+                        $tmp_path = CC_CACHE_DIR . $code . '.zip';
+                        file_put_contents($tmp_path, $zip_data);
+                        $zip = new ZipArchive();
+                        if ($zip->open($tmp_path) === true) {
+                            for ($i = 0; $i < $zip->numFiles; $i++) {
+                                $entry = $zip->getNameIndex($i);
+                                $file_data = $zip->getFromIndex($i);
+                                if ($file_data === false) continue;
+                                if (preg_match('/\.png$/i', $entry)) {
+                                    file_put_contents(CC_LANGUAGE_DIR . 'flags/' . basename($entry), $file_data);
+                                } else {
+                                    file_put_contents(CC_LANGUAGE_DIR . basename($entry), $file_data);
+                                }
+                            }
+                            $zip->close();
+                            $download_ok = true;
+                        }
+                        if (file_exists($tmp_path)) {
+                            unlink($tmp_path);
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    return $download_ok;
+}
+
+/**
+ * The default language of the store that is being upgraded
+ *
+ * Read straight from the database, because the settings table has had three
+ * shapes over the years and the upgrade has not brought it up to date yet.
+ *
+ * @param string $global_file Path to global.inc.php
+ * @return string Language code such as en-GB, or an empty string when it cannot be told
+ */
+function setupStoreLanguage($global_file)
+{
+    $code = '';
+    try {
+        $glob = array();
+        include $global_file;
+        if (empty($glob['dbdatabase'])) {
+            return '';
+        }
+        $port   = !empty($glob['dbport']) ? $glob['dbport'] : ini_get('mysqli.default_port');
+        $socket = !empty($glob['dbsocket']) ? $glob['dbsocket'] : ini_get('mysqli.default_socket');
+        $mysqli = new mysqli($glob['dbhost'], $glob['dbusername'], $glob['dbpassword'], $glob['dbdatabase'], $port, $socket);
+        $table  = '`'.str_replace('`', '', (string)($glob['dbprefix'] ?? '')).'CubeCart_config`';
+        $columns = array();
+        if (($result = $mysqli->query('SHOW COLUMNS FROM '.$table)) !== false) {
+            while ($row = $result->fetch_assoc()) {
+                $columns[] = $row['Field'];
+            }
+        }
+        if (in_array('config_key', $columns)) {
+            // One row for each setting
+            if (($result = $mysqli->query('SELECT `config_value` FROM '.$table." WHERE `name` = 'config' AND `config_key` = 'default_language'")) !== false && ($row = $result->fetch_assoc())) {
+                $code = (string)$row['config_value'];
+            }
+        } elseif (in_array('array', $columns)) {
+            // Every setting in one encoded value
+            if (($result = $mysqli->query('SELECT `array` FROM '.$table." WHERE `name` = 'config'")) !== false && ($row = $result->fetch_assoc())) {
+                $settings = json_decode((string)base64_decode((string)$row['array']), true);
+                if (is_array($settings)) {
+                    $code = (string)($settings['default_language'] ?? ($settings['defaultLang'] ?? ''));
+                }
+            }
+        }
+        $mysqli->close();
+    } catch (Throwable $e) {
+        return '';
+    }
+    // Before version 5 this was a two letter code, which names no language pack
+    return preg_match('/^[a-z]{2}-[A-Z]{2}$/', $code) ? $code : '';
+}
+
+/**
+ * Make sure an upgraded store has a language pack to load
+ *
+ * Language packs have not been part of the release since 6.6.0, and only a new
+ * install downloaded one. An upgrade run in a clean copy of the release, with
+ * just global.inc.php brought across, finished with no pack at all, and neither
+ * the storefront nor the admin could then load (#4786).
+ *
+ * @param string $global_file Path to global.inc.php
+ * @return string Empty when a pack is in place, otherwise the code of the pack that is missing
+ */
+function setupUpgradeLanguagePack($global_file)
+{
+    $have = function ($code) {
+        return $code !== '' && (file_exists(CC_LANGUAGE_DIR.$code.'.xml') || file_exists(CC_LANGUAGE_DIR.$code.'.xml.gz'));
+    };
+    $wanted = setupStoreLanguage($global_file);
+    if ($have($wanted)) {
+        return '';
+    }
+    if ($wanted === '') {
+        // The store's language is not known: any pack already here will do
+        foreach ((array)glob(CC_LANGUAGE_DIR.'*.xml*') as $file) {
+            if (preg_match('/^[a-z]{2}-[A-Z]{2}\.xml(\.gz)?$/', basename((string)$file))) {
+                return '';
+            }
+        }
+    } elseif (setupFetchLanguagePack($wanted)) {
+        return '';
+    }
+    // English is what the store falls back to when its own pack cannot be had
+    if ($have('en-GB') || setupFetchLanguagePack('en-GB')) {
+        return '';
+    }
+    return ($wanted !== '') ? $wanted : 'en-GB';
+}
+
 session_start();
 
 if (isset($_GET['autoupdate']) && $_GET['autoupdate']) {
@@ -359,60 +512,7 @@ if (isset($_GET['reset_language']) || isset($_POST['reset_language'])) {
 // Handle language selection POST (fresh install only)
 if (isset($_POST['select_language'])) {
     $selected_code = $_POST['select_language'];
-    $download_ok = false;
-
-    // Fetch API to get download URL
-    $api_url_path = '/api/languages';
-    $request = new Request('extensions.cubecart.com', $api_url_path, 443, false, true, 10);
-    $request->setMethod('get');
-    $request->setSSL();
-    $request->skiplog(true);
-    $json = $request->send();
-    if (!$json) {
-        $json = file_get_contents('https://extensions.cubecart.com'.$api_url_path);
-    }
-    if ($json) {
-        $api_data = json_decode($json, true);
-        if ($api_data && !empty($api_data['languages'])) {
-            foreach ($api_data['languages'] as $api_lang) {
-                if ($api_lang['code'] === $selected_code) {
-                    // Download ZIP
-                    $url_parts = parse_url($api_lang['download']);
-                    $dl_request = new Request($url_parts['host'], $url_parts['path'], 443, false, true, 30);
-                    $dl_request->setMethod('get');
-                    $dl_request->setSSL();
-                    $dl_request->skiplog(true);
-                    $zip_data = $dl_request->send();
-                    if (!$zip_data) {
-                        $zip_data = file_get_contents($api_lang['download']);
-                    }
-                    if ($zip_data) {
-                        $tmp_path = CC_CACHE_DIR . $selected_code . '.zip';
-                        file_put_contents($tmp_path, $zip_data);
-                        $zip = new ZipArchive();
-                        if ($zip->open($tmp_path) === true) {
-                            for ($i = 0; $i < $zip->numFiles; $i++) {
-                                $entry = $zip->getNameIndex($i);
-                                $file_data = $zip->getFromIndex($i);
-                                if ($file_data === false) continue;
-                                if (preg_match('/\.png$/i', $entry)) {
-                                    file_put_contents(CC_LANGUAGE_DIR . 'flags/' . basename($entry), $file_data);
-                                } else {
-                                    file_put_contents(CC_LANGUAGE_DIR . basename($entry), $file_data);
-                                }
-                            }
-                            $zip->close();
-                            $download_ok = true;
-                        }
-                        if (file_exists($tmp_path)) {
-                            unlink($tmp_path);
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-    }
+    $download_ok = setupFetchLanguagePack($selected_code);
 
     if ($download_ok) {
         $_SESSION['language'] = $selected_code;

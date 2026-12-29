@@ -51,6 +51,11 @@ if (!isset($_SESSION['setup']['permissions'])) {
     if (!$permissions) {
         $proceed = false;
         $retry  = true;
+    } elseif (($missing_pack = setupUpgradeLanguagePack($global_file)) !== '') {
+        // Without a language pack the upgraded store cannot load, so the upgrade waits for it (#4786)
+        $errors[] = sprintf($strings['setup']['error_lang_pack_missing'], $missing_pack);
+        $proceed = false;
+        $retry  = true;
     } else {
         $GLOBALS['smarty']->assign('PERMS_PASS', true);
     }

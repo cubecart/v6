@@ -3190,6 +3190,7 @@ This email is sent from the store's master email address but it is possible to r
     <string name="ecommerce_by" introduced="6.6.0"><![CDATA[eCommerce by]]></string>
     <string name="error_lang_download" introduced="6.6.0"><![CDATA[Failed to download language pack. Please try again.]]></string>
     <string name="error_lang_fetch" introduced="6.6.0"><![CDATA[Unable to fetch available languages. Please check your internet connection and try again.]]></string>
+    <string name="error_lang_pack_missing" introduced="6.9.0"><![CDATA[The %1$s language pack could not be downloaded, and the store cannot load without one. Check that this server can reach extensions.cubecart.com and try again, or upload the language pack to the language folder.]]></string>
     <string name="error_bad_db_ext" introduced="6.6.0"><![CDATA[Bad database extension]]></string>
     <string name="error_mysqli_missing" introduced="6.6.0"><![CDATA[PHP mysqli extension not installed]]></string>
     <string name="error_hosting_compat" introduced="6.6.0"><![CDATA[Hosting not compatible. Please rectify or setup a hosted CubeCart store instantly at <a href="https://hosted.cubecart.com" target="_blank">https://hosted.cubecart.com</a>.]]></string>
