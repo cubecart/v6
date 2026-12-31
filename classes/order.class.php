@@ -1971,7 +1971,8 @@ class Order
         } elseif (isset($GLOBALS['cart']->basket['customer']['customer_id']) && $GLOBALS['cart']->basket['customer']['customer_id'] > 0) {
             $customer_id = $GLOBALS['cart']->basket['customer']['customer_id'];
         } else {
-            $customer_id = $GLOBALS['user']->getId();
+            // The admin has no storefront user: an order made there for an unregistered customer has no customer id
+            $customer_id = (isset($GLOBALS['user']) && is_object($GLOBALS['user'])) ? $GLOBALS['user']->getId() : 0;
         }
         $record		= array(
             'cart_order_id' => (isset($this->_order_summary['cart_order_id'])) ? $this->_order_summary['cart_order_id'] : $this->_order_id,
