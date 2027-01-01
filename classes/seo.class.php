@@ -1281,11 +1281,12 @@ class SEO
         }
         $this->_sitemap_xml = new XML();
         $this->_sitemap_xml->startElement('sitemapindex', array('xmlns' => 'http://www.sitemaps.org/schemas/sitemap/0.9'));
-        foreach (glob(CC_ROOT_DIR."/sitemap_*") as $filename) {
+        $sitemap_files = glob(CC_ROOT_DIR."/sitemap_*");
+        foreach ($sitemap_files as $filename) {
             $this->_sitemap_link(array('url' => $this->_sitemap_base_url.'/'.basename($filename)), false, false, 'sitemap');
         }
         $this->_writeSiteMap(true);
-        $this->_writeRobots();
+        $this->_writeRobots($this->_sitemapLanguageDomains($sitemap_files));
         return true;
     }
 
@@ -1461,19 +1462,88 @@ ErrorDocument 404 '.CC_ROOT_REL.'index.php
     }
     
     /**
+     * Write a copy of the sitemap for each language that has a domain of its own (#4772)
+     *
+     * Every domain serves the same addresses, so each sitemap file just written is
+     * copied with the domain in place of the store's own, under the domain's name:
+     * sitemap_de.example.com_1.xml.gz, listed in sitemap_de.example.com_index.xml.
+     *
+     * @param array $files The sitemap files written for the store's own domain
+     * @return array The address of each domain's sitemap index
+     */
+    private function _sitemapLanguageDomains($files) {
+        $indexes = array();
+        $domains = $GLOBALS['db']->select('CubeCart_domains', array('domain'), false, false, false, false, false);
+        if (!is_array($domains) || !is_array($files)) {
+            return $indexes;
+        }
+        $base = parse_url($this->_sitemap_base_url);
+        if (empty($base['host'])) {
+            return $indexes;
+        }
+        $own_host = strtolower($base['host'].(isset($base['port']) ? ':'.$base['port'] : ''));
+        foreach ($domains as $domain) {
+            $host = strtolower(trim((string)$domain['domain']));
+            if ($host === $own_host || isset($indexes[$host]) || !preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?$/', $host)) {
+                continue;
+            }
+            // The domain in place of the store's, keeping the folder if the store is in one
+            $domain_base = 'https://'.$host.(isset($base['path']) ? $base['path'] : '');
+            $file_prefix = 'sitemap_'.str_replace(':', '_', $host).'_';
+            $index = new XML();
+            $index->startElement('sitemapindex', array('xmlns' => 'http://www.sitemaps.org/schemas/sitemap/0.9'));
+            foreach ($files as $file) {
+                if (!preg_match('/^sitemap_([0-9]+)\.xml(\.gz)?$/', basename($file), $part) || ($data = file_get_contents($file)) === false) {
+                    continue;
+                }
+                $compressed = !empty($part[2]);
+                if ($compressed && ($data = gzdecode($data)) === false) {
+                    continue;
+                }
+                $data = str_replace('<loc>'.$this->_sitemap_base_url, '<loc>'.$domain_base, $data);
+                $copy = $file_prefix.$part[1].'.xml'.($compressed ? '.gz' : '');
+                if (file_put_contents(CC_ROOT_DIR.'/'.$copy, $compressed ? gzencode($data, 9, FORCE_GZIP) : $data) === false) {
+                    continue;
+                }
+                $index->startElement('sitemap');
+                $index->setElement('loc', $domain_base.'/'.$copy, false, false);
+                $index->endElement();
+            }
+            if (file_put_contents(CC_ROOT_DIR.'/'.$file_prefix.'index.xml', $index->getDocument(true)) !== false) {
+                $indexes[$host] = $domain_base.'/'.$file_prefix.'index.xml';
+            }
+        }
+        return array_values($indexes);
+    }
+
+    /**
      * Write the robots.txt file
      *
+     * @param array $domain_indexes The sitemap index of each language domain, listed after the store's own
      * @return int|false Number of bytes written, or false on failure
      */
-    private function _writeRobots() {
+    private function _writeRobots($domain_indexes = array()) {
         $robots_path = CC_ROOT_DIR.'/robots.txt';
         $sitemap_index = $this->_sitemap_base_url.'/sitemap_index.xml'; 
+        // Every domain serves this one file, so it names each domain's sitemap
+        $sitemap_lines = "Sitemap: $sitemap_index";
+        foreach ($domain_indexes as $domain_index) {
+            $sitemap_lines .= "\nSitemap: $domain_index";
+        }
         if(file_exists($robots_path)) {
             $robots_content = file_get_contents($robots_path);
             if (strpos($robots_content, 'Sitemap:') === false) {
-                $robots_content .= "\n\nSitemap: $sitemap_index";
+                $robots_content .= "\n\n".$sitemap_lines;
             } else {
-                $robots_content = preg_replace('/^Sitemap:.*$/m', "Sitemap: $sitemap_index", $robots_content);
+                // The first Sitemap line becomes the whole list and the rest go, so a domain that has been removed is no longer named
+                $first = true;
+                $robots_content = preg_replace_callback('/(\R|^)Sitemap:.*$/m', function ($line) use (&$first, $sitemap_lines) {
+                    if ($first) {
+                        $first = false;
+                        return $line[1].$sitemap_lines;
+                    }
+                    return '';
+                }, $robots_content);
             }
             unlink($robots_path);
         } else {
@@ -1488,7 +1558,7 @@ ErrorDocument 404 '.CC_ROOT_REL.'index.php
             $robots_content .= "Disallow: /*&set_currency=*\n";
             $robots_content .= "Disallow: /*&set_language=*\n";
             $robots_content .= $bot_rules;
-            $robots_content .= "\nSitemap: $sitemap_index";
+            $robots_content .= "\n".$sitemap_lines;
         }
         return file_put_contents($robots_path, $robots_content);
     }
