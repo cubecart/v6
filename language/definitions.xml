@@ -2598,6 +2598,7 @@ This email is sent from the store's master email address but it is possible to r
   </group>
   <group name="reports">
     <string name="data" introduced="5.0.0"><![CDATA[Data]]></string>
+    <string name="product_total" introduced="6.9.0"><![CDATA[Product Total]]></string>
     <string name="sales_data" introduced="5.0.0"><![CDATA[Sales Data]]></string>
     <string name="show_all_columns" introduced="6.7.0"><![CDATA[Show all columns]]></string>
     <string name="tab_results" introduced="5.0.0"><![CDATA[Results]]></string>

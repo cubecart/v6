@@ -68,6 +68,36 @@ if (isset($report_filter['status']) && is_array($report_filter['status'])) {
     $where .= sprintf(' AND `status` IN (%s)', implode(',', $status));
 }
 
+## Product filtering: only the orders with this product on them, each with how many of it were sold and for how much (#4791)
+$report_product = false;
+if (isset($report_filter['product_id']) && is_numeric($report_filter['product_id']) && (int)$report_filter['product_id'] > 0) {
+    $report_product = array('product_id' => (int)$report_filter['product_id'], 'name' => '', 'orders' => array());
+    // A product can be on an order more than once (one line for each choice of options), so its lines are added up for each order
+    $product_lines = $GLOBALS['db']->query(sprintf(
+        "SELECT `I`.`cart_order_id`, MAX(`I`.`name`) AS `name`, SUM(`I`.`quantity`) AS `product_quantity`, SUM(`I`.`price` * `I`.`quantity`) AS `product_total` FROM `%1\$sCubeCart_order_inventory` AS `I` INNER JOIN `%1\$sCubeCart_order_summary` AS `S` ON `S`.`cart_order_id` = `I`.`cart_order_id` WHERE `I`.`product_id` = %2\$d AND `S`.`order_date` >= %3\$d AND `S`.`order_date` <= %4\$d%5\$s GROUP BY `I`.`cart_order_id`",
+        $glob['dbprefix'],
+        $report_product['product_id'],
+        $dates['from'],
+        $dates['to'],
+        (isset($status) && is_array($status)) ? sprintf(' AND `S`.`status` IN (%s)', implode(',', $status)) : ''
+    ));
+    $product_orders = array();
+    if (is_array($product_lines)) {
+        foreach ($product_lines as $product_line) {
+            $report_product['orders'][$product_line['cart_order_id']] = $product_line;
+            $product_orders[] = $GLOBALS['db']->sqlSafe($product_line['cart_order_id'], true);
+            $report_product['name'] = $product_line['name'];
+        }
+    }
+    $where .= ' AND `cart_order_id` IN ('.(!empty($product_orders) ? implode(',', $product_orders) : "'__none__'").')';
+    // The product's name as it is today, or as an order has it if the product has since been deleted
+    if (($product_name = $GLOBALS['db']->select('CubeCart_inventory', array('name'), array('product_id' => $report_product['product_id']), false, 1)) !== false) {
+        $report_product['name'] = $product_name[0]['name'];
+    }
+    unset($product_lines, $product_line, $product_orders, $product_name);
+}
+$GLOBALS['smarty']->assign('REPORT_PRODUCT', $report_product);
+
 $date['from']  = $human_date[0];
 if (isset($human_date[1]) && $human_date[0]!==$human_date[1]) {
     $date['to']  = $human_date[1];
@@ -134,6 +164,9 @@ if ($orders) {
     $i   = 0;
     $tax = Tax::getInstance();
     $price_fields = array('subtotal', 'discount', 'shipping', 'total_tax', 'total');
+    if ($report_product) {
+        $price_fields[] = 'product_total';
+    }
     $xls_rows = array();
 
     // Accounting bracket rule for export columns: discount > 0 (positive-stored
@@ -169,6 +202,23 @@ if ($orders) {
         }
 
         unset($order_summary['order_date'], $values);
+        if ($report_product) {
+            // Two more columns, straight after the order's total
+            $product_line = isset($report_product['orders'][$order_summary['cart_order_id']]) ? $report_product['orders'][$order_summary['cart_order_id']] : array('product_quantity' => 0, 'product_total' => 0);
+            $with_product = array();
+            foreach ($order_summary as $field => $value) {
+                $with_product[$field] = $value;
+                if ($field === 'total') {
+                    $with_product['product_quantity'] = $product_line['product_quantity'] + 0;
+                    $with_product['product_total'] = (float)$product_line['product_total'];
+                }
+            }
+            $order_summary = $with_product;
+            foreach (array('product_quantity', 'product_total') as $field) {
+                $tally[$field] = (isset($tally[$field]) ? $tally[$field] : 0) + $order_summary[$field];
+            }
+            unset($with_product, $product_line);
+        }
         $raw_row = array();
         foreach ($order_summary as $field => $value) {
             if ($i == 0) {
@@ -232,6 +282,9 @@ if ($orders) {
                 $file_name .= '_status-'.implode('-', $sel);
             }
         }
+        if ($report_product) {
+            $file_name .= '_product-'.$report_product['product_id'];
+        }
         $file_ext    = 'csv';
         if (isset($_POST['download_xls'])) {
             require_once CC_CLASSES_DIR.'xlsxwriter.class.php';
@@ -241,6 +294,8 @@ if ($orders) {
                     $col_types[] = XLSXWriter::TYPE_DATETIME;
                 } elseif (in_array($h, $price_fields, true)) {
                     $col_types[] = XLSXWriter::TYPE_CURRENCY;
+                } elseif ($h === 'product_quantity') {
+                    $col_types[] = XLSXWriter::TYPE_NUMBER;
                 } else {
                     $col_types[] = XLSXWriter::TYPE_STRING;
                 }
@@ -302,7 +357,7 @@ if ($orders) {
     ## Show table footer
     $tally['orders'] = count($orders);
     foreach ($tally as $key => $value) {
-        if ($key === 'orders') {
+        if ($key === 'orders' || $key === 'product_quantity') {
             $tallyformatted[$key] = $value;
         } else {
             $val       = (float)$value;

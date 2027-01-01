@@ -12,6 +12,7 @@
 <form action="{$VAL_SELF}" class="ignore-dirty" method="post">
   <div id="results" class="tab_content">
 	<h3>{$REPORT_TITLE}</h3>
+	{if $REPORT_PRODUCT}<p>{$LANG.common.product}: <strong>{$REPORT_PRODUCT.name|escape:'html':'UTF-8':false}</strong></p>{/if}
 	<div class="report-toggle">
 	  <label><input type="checkbox" id="toggle_report_columns"> {$LANG.reports.show_all_columns}</label>
 	</div>
@@ -25,6 +26,10 @@
 		  <td class="text-right">{$LANG.basket.shipping}</td>
 		  <td class="text-right">{$LANG.common.tax}</td>
 		  <td class="text-right">{$LANG.common.total}</td>
+		  {if $REPORT_PRODUCT}
+		  <td class="text-right">{$LANG.common.quantity}</td>
+		  <td class="text-right">{$LANG.reports.product_total}</td>
+		  {/if}
 		  <td>{$LANG.common.name}</td>
 		  <td class="col-extra">{$LANG.address.company_name}</td>
 		  <td class="col-extra">{$LANG.address.line1}</td>
@@ -50,6 +55,10 @@
 		  <td class="text-right">{$data.shipping}</td>
 		  <td class="text-right">{$data.total_tax}</td>
 		  <td class="text-right">{$data.total}</td>
+		  {if $REPORT_PRODUCT}
+		  <td class="text-right">{$data.product_quantity}</td>
+		  <td class="text-right">{$data.product_total}</td>
+		  {/if}
 		  <td><a href="?_g=customers&action=edit&customer_id={$data.customer_id}" class="capitalize">{$data.first_name} {$data.last_name}</a></td>
 		  <td class="col-extra">{$data.company_name}</td>
 		  <td class="col-extra">{$data.line1}</td>
@@ -66,7 +75,7 @@
 		  <td class="text-center" nowrap="nowrap">{$data.date}</td>
 		</tr>
 		{foreachelse}
-		<tr><td colspan="20" class="text-center"><strong>{$LANG.common.error_no_results}</strong></td></tr>
+		<tr><td colspan="{if $REPORT_PRODUCT}22{else}20{/if}" class="text-center"><strong>{$LANG.common.error_no_results}</strong></td></tr>
 		{/foreach}
 	  </tbody>
 	  {if $REPORT_DATE}
@@ -78,6 +87,10 @@
 		  <td class="text-right">{$TALLY.shipping}</td>
 		  <td class="text-right">{$TALLY.total_tax}</td>
 		  <td class="text-right">{$TALLY.total}</td>
+		  {if $REPORT_PRODUCT}
+		  <td class="text-right">{$TALLY.product_quantity}</td>
+		  <td class="text-right">{$TALLY.product_total}</td>
+		  {/if}
 		  <td class="text-center" colspan="14">&nbsp;</td>
 		</tr>
 	  </tfoot>
@@ -116,6 +129,10 @@
 				</select>
 			</span>
 		</div>
+		<div>
+			<label for="report_product">{$LANG.common.product}</label>
+			<span><input type="text" id="report_product" class="textbox ajax" rel="product" placeholder="{$LANG.common.type_to_search}" autocomplete="off" value="{if $REPORT_PRODUCT}{$REPORT_PRODUCT.name|escape:'html':'UTF-8':false}{/if}"><input type="hidden" id="result_report_product" name="report[product_id]" autocomplete="off" value="{if $REPORT_PRODUCT}{$REPORT_PRODUCT.product_id}{/if}"></span>
+		</div>
 	</fieldset>
 	<div><input type="submit" class="button" value="{$LANG.common.display}"></div>
   </div>
@@ -129,6 +146,13 @@
 <script>
 (function(){
 	function init(){
+		var product = document.getElementById('report_product');
+		var product_id = document.getElementById('result_report_product');
+		if (product && product_id) {
+			product.addEventListener('input', function(){
+				if (product.value === '') product_id.value = '';
+			});
+		}
 		var key = 'cc_report_show_all_cols';
 		var cb = document.getElementById('toggle_report_columns');
 		var tbl = document.querySelector('.report-table');
