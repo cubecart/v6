@@ -2312,6 +2312,8 @@ class Cubecart
                 }
                 
                 $offset_matched = false;
+                // The address the basket taxes shipping for, as Cart::get() chooses it
+                $ship_tax_on = ($GLOBALS['config']->get('config', 'basket_tax_by_delivery')) ? 'delivery_address' : 'billing_address';
                 foreach ($shipping as $ship_name => $methods) {
                     $folder = str_replace(" ", "_", $ship_name);
                     $label = (!is_numeric($ship_name) && !empty($ship_name)) ? str_replace('_', ' ', $ship_name) : null;
@@ -2319,6 +2321,11 @@ class Cubecart
                         $data['value_inclusive'] = $data['value'];
                         if (isset($data['tax_inclusive']) && (bool)$data['tax_inclusive']) {
                             $GLOBALS['tax']->inclusiveTaxRemove($data['value'], $data['tax_id'], 'shipping');
+                            // Show what this shopper is charged: the rate less the store's tax, plus tax at their own address's rate.
+                            // A rate that inherits its tax has the same percentage taken off and put back, so it stays as entered (#4801)
+                            if ((int)$data['tax_id'] !== 999999) {
+                                $data['value_inclusive'] = $data['value'] + (isset($this->_basket[$ship_tax_on]['state_id']) ? $GLOBALS['tax']->taxAmount($data['value'], $data['tax_id'], $this->_basket[$ship_tax_on]['state_id'], 'shipping') : 0);
+                            }
                         } else {
                             $data['value_inclusive'] = null;
                         }

@@ -634,6 +634,30 @@ class Tax
     }
 
     /**
+     * Tax the loaded rates add to a price, without counting it towards the basket's tax totals
+     *
+     * Matches what productTax() adds for a price that excludes tax.
+     *
+     * @param float $price
+     * @param int $tax_type
+     * @param int $state
+     * @param string $type
+     * @return float
+     */
+    public function taxAmount($price, $tax_type, $state = 0, $type = 'goods')
+    {
+        $amount = 0;
+        if ($price > 0 && is_array($this->_tax_table)) {
+            foreach ($this->_tax_table as $tax) {
+                if ($tax[$type] && $tax['type'] == $tax_type && in_array($tax['county_id'], array($state, 0))) {
+                    $amount += $price * ($tax['percent'] / 100);
+                }
+            }
+        }
+        return $amount;
+    }
+
+    /**
      * Add up total tax
      *
      * @return float
